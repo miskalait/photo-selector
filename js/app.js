@@ -2,16 +2,21 @@ import { getSupportedImageFiles } from './imageLoader.js';
 import {
   renderPhotoGrid,
   setDropZoneActive,
+  updateAnalysisProgress,
   updateSelectionSummary,
 } from './ui.js';
+import { analyzeImage } from './imageAnalysis.js';
+import { DEFAULT_SETTINGS } from './settings.js';
 
 const photoInput = document.querySelector('#photo-input');
 const choosePhotosButton = document.querySelector('#choose-photos');
+const analyzeButton = document.querySelector('#analyze-button');
 const uploadPanel = document.querySelector('.upload-panel');
 
 // Keep the original files in memory for later analysis and export steps.
 const selectedPhotos = [];
 const selectedFileKeys = new Set();
+let isAnalyzing = false;
 
 function getFileKey(file) {
   return `${file.name}:${file.size}:${file.lastModified}`;
@@ -36,6 +41,51 @@ function addSelectedFiles(fileList) {
 
   updateSelectionSummary(selectedPhotos.length, addedCount, unsupportedCount);
   renderPhotoGrid(selectedPhotos);
+  analyzeButton.disabled = selectedPhotos.every((photo) => photo.metrics);
+}
+
+async function analyzeSelectedPhotos() {
+  if (isAnalyzing) {
+    return;
+  }
+
+  const photosToAnalyze = selectedPhotos.filter((photo) => !photo.metrics);
+
+  if (photosToAnalyze.length === 0) {
+    return;
+  }
+
+  isAnalyzing = true;
+  analyzeButton.disabled = true;
+  choosePhotosButton.disabled = true;
+  photoInput.disabled = true;
+  updateAnalysisProgress(0, photosToAnalyze.length);
+
+  for (let index = 0; index < photosToAnalyze.length; index += 1) {
+    const photo = photosToAnalyze[index];
+
+    try {
+      photo.metrics = await analyzeImage(photo.file, DEFAULT_SETTINGS);
+      photo.analysisError = false;
+    } catch (error) {
+      photo.analysisError = true;
+    }
+
+    updateAnalysisProgress(index + 1, photosToAnalyze.length);
+
+    // Give the browser a chance to paint the updated progress between photos.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
+  renderPhotoGrid(selectedPhotos);
+  updateAnalysisProgress(photosToAnalyze.length, photosToAnalyze.length, true);
+
+  const hasPhotosToRetry = selectedPhotos.some((photo) => !photo.metrics);
+  analyzeButton.disabled = !hasPhotosToRetry;
+  analyzeButton.textContent = hasPhotosToRetry ? 'Retry failed photos' : 'Analysis complete';
+  choosePhotosButton.disabled = false;
+  photoInput.disabled = false;
+  isAnalyzing = false;
 }
 
 choosePhotosButton.addEventListener('click', () => {
@@ -63,5 +113,12 @@ uploadPanel.addEventListener('dragleave', (event) => {
 uploadPanel.addEventListener('drop', (event) => {
   event.preventDefault();
   setDropZoneActive(false);
+
+  if (isAnalyzing) {
+    return;
+  }
+
   addSelectedFiles(event.dataTransfer.files);
 });
+
+analyzeButton.addEventListener('click', analyzeSelectedPhotos);

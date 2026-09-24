@@ -20,6 +20,23 @@ export function renderPhotoGrid(photos) {
     fileName.title = photo.file.name;
 
     card.append(thumbnail, fileName);
+
+    if (photo.metrics) {
+      const metrics = document.createElement('div');
+      metrics.className = 'photo-metrics';
+      addMetric(metrics, 'Average brightness', photo.metrics.averageBrightness.toFixed(1));
+      addMetric(metrics, 'Very dark pixels', formatPercent(photo.metrics.veryDarkPercent));
+      addMetric(metrics, 'Very bright pixels', formatPercent(photo.metrics.veryBrightPercent));
+      addMetric(metrics, 'Shadow clipping', formatPercent(photo.metrics.shadowClippingPercent));
+      addMetric(metrics, 'Highlight clipping', formatPercent(photo.metrics.highlightClippingPercent));
+      card.append(metrics);
+    } else if (photo.analysisError) {
+      const errorMessage = document.createElement('p');
+      errorMessage.className = 'photo-analysis-error';
+      errorMessage.textContent = 'Could not analyze this image.';
+      card.append(errorMessage);
+    }
+
     photoCards.append(card);
   }
 
@@ -27,12 +44,35 @@ export function renderPhotoGrid(photos) {
   photoGrid.hidden = photos.length === 0;
 }
 
+function addMetric(container, label, value) {
+  const row = document.createElement('p');
+  const metricLabel = document.createElement('span');
+  const metricValue = document.createElement('strong');
+
+  metricLabel.textContent = label;
+  metricValue.textContent = value;
+  row.append(metricLabel, metricValue);
+  container.append(row);
+}
+
+function formatPercent(value) {
+  return `${value.toFixed(1)}%`;
+}
+
 export function updateSelectionSummary(totalCount, addedCount, unsupportedCount) {
   const countLabel = totalCount === 1 ? 'photo' : 'photos';
   const selectionCount = document.querySelector('#selection-count');
   const selectionMessage = document.querySelector('#selection-message');
+  const analyzeButton = document.querySelector('#analyze-button');
 
   selectionCount.textContent = `${totalCount} ${countLabel}`;
+  analyzeButton.disabled = totalCount === 0;
+
+  if (addedCount > 0) {
+    analyzeButton.textContent = 'Analyze photos';
+    document.querySelector('#analysis-progress').hidden = true;
+    document.querySelector('#analysis-progress-bar').value = 0;
+  }
 
   if (addedCount === 0 && unsupportedCount === 0) {
     return;
@@ -59,4 +99,22 @@ export function updateSelectionSummary(totalCount, addedCount, unsupportedCount)
 export function setDropZoneActive(isActive) {
   const uploadPanel = document.querySelector('.upload-panel');
   uploadPanel.classList.toggle('is-dragging', isActive);
+}
+
+export function updateAnalysisProgress(completedCount, totalCount, hasFinished = false) {
+  const progressPanel = document.querySelector('#analysis-progress');
+  const status = document.querySelector('#analysis-status');
+  const count = document.querySelector('#analysis-count');
+  const progressBar = document.querySelector('#analysis-progress-bar');
+  const percent = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+
+  progressPanel.hidden = false;
+  count.textContent = `${completedCount} / ${totalCount} · ${percent}%`;
+  progressBar.value = percent;
+
+  if (hasFinished) {
+    status.textContent = 'Analysis complete';
+  } else {
+    status.textContent = 'Analyzing photos locally…';
+  }
 }

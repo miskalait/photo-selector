@@ -8,6 +8,8 @@
   font-optical-sizing: auto;
   font-weight: 400;
   --color-panel-border: rgba(222, 227, 220, 0.9);
+  --color-panel-shadow: rgba(0, 0, 0, 0.12);
+  --color-focus: #d4cfdb;
   --color-drop-background-active: #d4cfdb;
   --color-drop-border-active: #d4cfdb;
   --color-count-background: #eff5ef;
@@ -191,6 +193,54 @@ h1 {
   line-height: 1.5;
 }
 
+.analysis-actions {
+  margin-top: 18px;
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.analysis-progress {
+  margin-top: 19px;
+  color: var(--color-text-dark);
+}
+
+.analysis-progress[hidden] {
+  display: none;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+#analysis-progress-bar {
+  display: block;
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--color-panel-border);
+  color: var(--color-green-dark);
+  accent-color: var(--color-green-dark);
+}
+
+#analysis-progress-bar::-webkit-progress-bar {
+  border-radius: 999px;
+  background-color: var(--color-panel-border);
+}
+
+#analysis-progress-bar::-webkit-progress-value {
+  border-radius: 999px;
+  background-color: var(--color-green-dark);
+}
+
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -227,6 +277,33 @@ h1 {
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.photo-metrics {
+  padding: 0 11px 9px;
+  color: var(--color-text-dark);
+  font-size: 11px;
+}
+
+.photo-metrics p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 0;
+  border-top: 1px solid var(--color-panel-border);
+}
+
+.photo-metrics strong {
+  flex: none;
+  font-weight: 700;
+}
+
+.photo-analysis-error {
+  margin: 0;
+  padding: 0 11px 12px;
+  color: var(--color-text-dark);
+  font-size: 11px;
 }
 
 .visually-hidden {
