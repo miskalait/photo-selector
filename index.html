@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Screen photo quality locally in your browser."
+    />
+    <title>Photo Analyzer</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-header">
+        <h1>Photo Analyzer</h1>
+        <p class="intro">
+          Sort through a batch of photos and find the ones that may need a closer look.
+        </p>
+      </header>
+
+      <section class="upload-panel" aria-labelledby="upload-heading">
+        <h2 class="upload-heading" id="upload-heading">Choose photos to get started</h2>
+        <p class="upload-help">Drag photos here, or select them from your device.</p>
+
+        <div id="drop-zone" class="drop-zone">
+          <input
+            id="photo-input"
+            class="visually-hidden"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            multiple
+          />
+          <button id="choose-photos" class="primary-button" type="button">
+            Choose photos
+          </button>
+          <p class="file-types">JPEG, PNG, or WebP · Select multiple files</p>
+        </div>
+
+        <p class="privacy-note">Photos stay on your device. Nothing is uploaded.</p>
+      </section>
+
+      <section class="selection-panel" aria-labelledby="selection-heading">
+        <div class="selection-heading-row">
+          <div>
+            <h2 id="selection-heading">Selected photos</h2>
+          </div>
+          <p id="selection-count" class="selection-count">0 photos</p>
+        </div>
+        <p id="selection-message" class="selection-message" role="status" aria-live="polite">
+          No photos selected yet. Choose or drop JPEG, PNG, or WebP files above.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

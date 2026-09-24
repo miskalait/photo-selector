@@ -1,0 +1,221 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  --color-panel-border: rgba(222, 227, 220, 0.9);
+  --color-drop-background-active: #d4cfdb;
+  --color-drop-border-active: #d4cfdb;
+  --color-count-background: #eff5ef;
+  --color-on-primary: #fff;
+  --color-muted: #888e88;
+  --color-green-dark: #1e6046;
+  --color-text: #DFD9E7;
+  --color-text-dark: #23360C;
+  --color-background: #244C2A;
+  --color-background-light: #DFD9E7;
+  --color-dark-green: #244C2A;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-background);
+}
+
+button {
+  font: inherit;
+}
+
+.page-shell {
+  width: min(100% - 40px, 780px);
+  margin: 0 auto;
+  padding: 76px 0 80px;
+}
+
+.page-header {
+  margin-bottom: 36px;
+  text-align: center;
+}
+
+h1,
+h2 {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--color-text);
+}
+
+h1 {
+  margin: 0;
+
+  font-size: clamp(36px, 6vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+}
+
+.intro {
+  max-width: 490px;
+  margin: 16px auto 0;
+  color: var(--color-text);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.upload-heading {
+  color: var(--color-text-dark);
+}
+
+.upload-panel,
+.selection-panel {
+  border: 1px solid var(--color-panel-border);
+  border-radius: 8px;
+  background-color: var(--color-background-light);
+  box-shadow: 0 16px 44px var(--color-panel-shadow);
+}
+
+.upload-panel {
+  padding: 34px 32px 25px;
+  text-align: center;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.upload-panel.is-dragging {
+  transform: scale(1.01);
+  transition: transform 200ms ease-in-out;
+}
+
+.upload-panel h2,
+.selection-panel h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.upload-help {
+  margin: 8px 0 20px;
+  color: var(--color-text-dark);
+  font-size: 14px;
+}
+
+.drop-zone {
+  padding: 22px 16px 18px;
+  border: 1px dashed var(--color-background);
+  border-radius: 8px;
+  background-color: var(--color-background-light);
+}
+
+.primary-button {
+  min-height: 46px;
+  padding: 0 23px;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--color-background);
+  color: var(--color-on-primary);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.primary-button:hover {
+  background: var(--color-green-dark);
+}
+
+.primary-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.file-types {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.privacy-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 0 0;
+  color: var(--color-text-dark);
+  font-size: 12px;
+}
+
+.selection-panel {
+  margin-top: 18px;
+  padding: 22px 25px;
+}
+
+.selection-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.selection-heading-row .eyebrow {
+  margin-bottom: 6px;
+  font-size: 10px;
+}
+
+.selection-panel h2 {
+  font-size: 17px;
+}
+
+.selection-count {
+  flex: none;
+  margin: 0;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--color-count-background);
+  color: var(--color-text-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.selection-message {
+  margin: 15px 0 0;
+  color: var(--color-text-dark);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 600px) {
+  .page-shell {
+    width: min(100% - 28px, 780px);
+    padding-top: 48px;
+  }
+
+  .page-header {
+    margin-bottom: 27px;
+  }
+
+  .upload-panel {
+    padding: 27px 17px 22px;
+  }
+
+  .selection-panel {
+    padding: 19px 18px;
+  }
+}
