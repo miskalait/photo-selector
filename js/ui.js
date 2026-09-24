@@ -1,3 +1,32 @@
+export function renderPhotoGrid(photos) {
+  const photoGrid = document.querySelector('#photo-grid');
+  const photoCards = document.createDocumentFragment();
+
+  for (const photo of photos) {
+    const card = document.createElement('article');
+    const thumbnail = document.createElement('img');
+    const fileName = document.createElement('p');
+
+    card.className = 'photo-card';
+    card.setAttribute('role', 'listitem');
+
+    thumbnail.src = photo.previewUrl;
+    thumbnail.alt = `Preview of ${photo.file.name}`;
+    thumbnail.loading = 'lazy';
+    thumbnail.decoding = 'async';
+
+    fileName.className = 'photo-name';
+    fileName.textContent = photo.file.name;
+    fileName.title = photo.file.name;
+
+    card.append(thumbnail, fileName);
+    photoCards.append(card);
+  }
+
+  photoGrid.replaceChildren(photoCards);
+  photoGrid.hidden = photos.length === 0;
+}
+
 export function updateSelectionSummary(totalCount, addedCount, unsupportedCount) {
   const countLabel = totalCount === 1 ? 'photo' : 'photos';
   const selectionCount = document.querySelector('#selection-count');

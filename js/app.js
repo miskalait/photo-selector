@@ -1,12 +1,16 @@
 import { getSupportedImageFiles } from './imageLoader.js';
-import { setDropZoneActive, updateSelectionSummary } from './ui.js';
+import {
+  renderPhotoGrid,
+  setDropZoneActive,
+  updateSelectionSummary,
+} from './ui.js';
 
 const photoInput = document.querySelector('#photo-input');
 const choosePhotosButton = document.querySelector('#choose-photos');
 const uploadPanel = document.querySelector('.upload-panel');
 
 // Keep the original files in memory for later analysis and export steps.
-const selectedFiles = [];
+const selectedPhotos = [];
 const selectedFileKeys = new Set();
 
 function getFileKey(file) {
@@ -22,12 +26,16 @@ function addSelectedFiles(fileList) {
 
     if (!selectedFileKeys.has(fileKey)) {
       selectedFileKeys.add(fileKey);
-      selectedFiles.push(file);
+      selectedPhotos.push({
+        file,
+        previewUrl: URL.createObjectURL(file),
+      });
       addedCount += 1;
     }
   }
 
-  updateSelectionSummary(selectedFiles.length, addedCount, unsupportedCount);
+  updateSelectionSummary(selectedPhotos.length, addedCount, unsupportedCount);
+  renderPhotoGrid(selectedPhotos);
 }
 
 choosePhotosButton.addEventListener('click', () => {
