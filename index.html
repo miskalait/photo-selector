@@ -41,6 +41,65 @@
         <p class="privacy-note">Images stay on your device. Nothing is uploaded.</p>
       </section>
 
+      <details class="settings-panel">
+        <summary>Analysis settings</summary>
+        <p class="settings-help">
+          Set the limits used for classification. Changes are saved in this browser and reclassify
+          analyzed images without measuring them again.
+        </p>
+        <form id="settings-form">
+          <div class="settings-grid">
+            <div class="settings-field">
+              <label for="too-dark">Flag as too dark below</label>
+              <div class="input-with-unit">
+                <input id="too-dark" name="too-dark" type="number" min="0" max="255" step="1" required />
+                <span>brightness</span>
+              </div>
+            </div>
+            <div class="settings-field">
+              <label for="too-bright">Flag as too bright above</label>
+              <div class="input-with-unit">
+                <input id="too-bright" name="too-bright" type="number" min="0" max="255" step="1" required />
+                <span>brightness</span>
+              </div>
+            </div>
+            <div class="settings-field">
+              <label for="shadow-clipping">Flag shadow clipping above</label>
+              <div class="input-with-unit">
+                <input id="shadow-clipping" name="shadow-clipping" type="number" min="0" max="100" step="0.1" required />
+                <span>%</span>
+              </div>
+            </div>
+            <div class="settings-field">
+              <label for="highlight-clipping">Flag highlight clipping above</label>
+              <div class="input-with-unit">
+                <input id="highlight-clipping" name="highlight-clipping" type="number" min="0" max="100" step="0.1" required />
+                <span>%</span>
+              </div>
+            </div>
+            <div class="settings-field">
+              <label for="sharpness-limit">Flag sharpness scores below</label>
+              <div class="input-with-unit">
+                <input id="sharpness-limit" name="sharpness-limit" type="number" min="0" max="1040400" step="any" required />
+                <span>score</span>
+              </div>
+            </div>
+            <div class="settings-field">
+              <label for="needs-editing-count">Flag count for Needs Editing</label>
+              <div class="input-with-unit">
+                <input id="needs-editing-count" name="needs-editing-count" type="number" min="2" max="4" step="1" required />
+                <span>issues</span>
+              </div>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button class="primary-button" type="submit">Save settings</button>
+            <button id="reset-settings" class="secondary-button" type="button">Reset defaults</button>
+          </div>
+          <p id="settings-status" class="settings-status" role="status" aria-live="polite"></p>
+        </form>
+      </details>
+
       <section class="selection-panel" aria-labelledby="selection-heading">
         <div class="selection-heading-row">
           <div>

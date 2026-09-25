@@ -6,18 +6,75 @@ import {
   updateSelectionSummary,
 } from './ui.js';
 import { analyzeImage } from './imageAnalysis.js';
-import { DEFAULT_SETTINGS } from './settings.js';
+import {
+  createDefaultSettings,
+  loadSettings,
+  resetSavedSettings,
+  saveSettings,
+} from './settings.js';
 import { classifyImage } from './scoring.js';
 
 const photoInput = document.querySelector('#photo-input');
 const choosePhotosButton = document.querySelector('#choose-photos');
 const analyzeButton = document.querySelector('#analyze-button');
 const uploadPanel = document.querySelector('.upload-panel');
+const settingsForm = document.querySelector('#settings-form');
+const settingsStatus = document.querySelector('#settings-status');
+const resetSettingsButton = document.querySelector('#reset-settings');
 
 // Keep the original files in memory for later analysis and export steps.
 const selectedPhotos = [];
 const selectedFileKeys = new Set();
+let currentSettings = loadSettings();
 let isAnalyzing = false;
+
+function updateSettingsForm(settings) {
+  document.querySelector('#too-dark').value = settings.exposure.tooDark;
+  document.querySelector('#too-bright').value = settings.exposure.tooBright;
+  document.querySelector('#shadow-clipping').value = settings.clipping.shadowPercent;
+  document.querySelector('#highlight-clipping').value = settings.clipping.highlightPercent;
+  document.querySelector('#sharpness-limit').value = settings.sharpness.badBelow;
+  document.querySelector('#needs-editing-count').value =
+    settings.classification.needsEditingIssueCount;
+}
+
+function readSettingsForm() {
+  return {
+    ...currentSettings,
+    exposure: {
+      ...currentSettings.exposure,
+      tooDark: Number(document.querySelector('#too-dark').value),
+      tooBright: Number(document.querySelector('#too-bright').value),
+    },
+    clipping: {
+      ...currentSettings.clipping,
+      shadowPercent: Number(document.querySelector('#shadow-clipping').value),
+      highlightPercent: Number(document.querySelector('#highlight-clipping').value),
+    },
+    sharpness: {
+      ...currentSettings.sharpness,
+      badBelow: Number(document.querySelector('#sharpness-limit').value),
+    },
+    classification: {
+      ...currentSettings.classification,
+      needsEditingIssueCount: Number(document.querySelector('#needs-editing-count').value),
+    },
+  };
+}
+
+function reclassifyAnalyzedImages() {
+  let reclassifiedCount = 0;
+
+  for (const photo of selectedPhotos) {
+    if (photo.metrics) {
+      photo.classification = classifyImage(photo.metrics, currentSettings);
+      reclassifiedCount += 1;
+    }
+  }
+
+  renderPhotoGrid(selectedPhotos);
+  return reclassifiedCount;
+}
 
 function getFileKey(file) {
   return `${file.name}:${file.size}:${file.lastModified}`;
@@ -66,8 +123,8 @@ async function analyzeSelectedPhotos() {
     const photo = photosToAnalyze[index];
 
     try {
-      photo.metrics = await analyzeImage(photo.file, DEFAULT_SETTINGS);
-      photo.classification = classifyImage(photo.metrics, DEFAULT_SETTINGS);
+      photo.metrics = await analyzeImage(photo.file, currentSettings);
+      photo.classification = classifyImage(photo.metrics, currentSettings);
       photo.analysisError = false;
     } catch (error) {
       photo.analysisError = true;
@@ -124,3 +181,49 @@ uploadPanel.addEventListener('drop', (event) => {
 });
 
 analyzeButton.addEventListener('click', analyzeSelectedPhotos);
+
+settingsForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const tooDarkInput = document.querySelector('#too-dark');
+  const tooBrightInput = document.querySelector('#too-bright');
+  const exposureLimitsAreInvalid = tooDarkInput.valueAsNumber >= tooBrightInput.valueAsNumber;
+
+  tooBrightInput.setCustomValidity(
+    exposureLimitsAreInvalid ? 'The too-bright value must be higher than the too-dark value.' : '',
+  );
+
+  if (!settingsForm.reportValidity()) {
+    return;
+  }
+
+  currentSettings = readSettingsForm();
+  const wasSaved = saveSettings(currentSettings);
+  const reclassifiedCount = reclassifyAnalyzedImages();
+  const saveMessage = wasSaved
+    ? 'Settings saved in this browser.'
+    : 'Settings applied for this session, but could not be saved in this browser.';
+  const reclassificationMessage = reclassifiedCount > 0
+    ? ` Reclassified ${reclassifiedCount} analyzed images without running image analysis again.`
+    : '';
+
+  settingsStatus.textContent = saveMessage + reclassificationMessage;
+});
+
+resetSettingsButton.addEventListener('click', () => {
+  currentSettings = createDefaultSettings();
+  updateSettingsForm(currentSettings);
+
+  const wereDefaultsSaved = resetSavedSettings();
+  const reclassifiedCount = reclassifyAnalyzedImages();
+  const resetMessage = wereDefaultsSaved
+    ? 'Default settings restored.'
+    : 'Defaults applied for this session, but the saved settings could not be cleared.';
+  const reclassificationMessage = reclassifiedCount > 0
+    ? ` Reclassified ${reclassifiedCount} analyzed images without running image analysis again.`
+    : '';
+
+  settingsStatus.textContent = resetMessage + reclassificationMessage;
+});
+
+updateSettingsForm(currentSettings);
