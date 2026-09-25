@@ -29,6 +29,7 @@ export function renderPhotoGrid(photos) {
       addMetric(metrics, 'Very bright pixels', formatPercent(photo.metrics.veryBrightPercent));
       addMetric(metrics, 'Shadow clipping', formatPercent(photo.metrics.shadowClippingPercent));
       addMetric(metrics, 'Highlight clipping', formatPercent(photo.metrics.highlightClippingPercent));
+      addMetric(metrics, 'Sharpness score', photo.metrics.sharpnessScore.toFixed(1));
       card.append(metrics);
     } else if (photo.analysisError) {
       const errorMessage = document.createElement('p');
