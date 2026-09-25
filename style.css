@@ -21,6 +21,12 @@
   --color-background: #244C2A;
   --color-background-light: #DFD9E7;
   --color-dark-green: #244C2A;
+  --color-good-background: #e5f3e9;
+  --color-good-text: #1e6046;
+  --color-check-background: #fff2d0;
+  --color-check-text: #775400;
+  --color-needs-editing-background: #f9e4e1;
+  --color-needs-editing-text: #a3352b;
 }
 
 * {
@@ -277,6 +283,39 @@ h1 {
   line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.classification-badge {
+  width: fit-content;
+  margin: 0 11px 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.classification-good {
+  background-color: var(--color-good-background);
+  color: var(--color-good-text);
+}
+
+.classification-check {
+  background-color: var(--color-check-background);
+  color: var(--color-check-text);
+}
+
+.classification-needs-editing {
+  background-color: var(--color-needs-editing-background);
+  color: var(--color-needs-editing-text);
+}
+
+.classification-reasons {
+  margin: 0;
+  padding: 0 11px 9px;
+  color: var(--color-text-dark);
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 .photo-metrics {

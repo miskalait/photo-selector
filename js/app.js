@@ -7,6 +7,7 @@ import {
 } from './ui.js';
 import { analyzeImage } from './imageAnalysis.js';
 import { DEFAULT_SETTINGS } from './settings.js';
+import { classifyImage } from './scoring.js';
 
 const photoInput = document.querySelector('#photo-input');
 const choosePhotosButton = document.querySelector('#choose-photos');
@@ -66,6 +67,7 @@ async function analyzeSelectedPhotos() {
 
     try {
       photo.metrics = await analyzeImage(photo.file, DEFAULT_SETTINGS);
+      photo.classification = classifyImage(photo.metrics, DEFAULT_SETTINGS);
       photo.analysisError = false;
     } catch (error) {
       photo.analysisError = true;
@@ -82,7 +84,7 @@ async function analyzeSelectedPhotos() {
 
   const hasPhotosToRetry = selectedPhotos.some((photo) => !photo.metrics);
   analyzeButton.disabled = !hasPhotosToRetry;
-  analyzeButton.textContent = hasPhotosToRetry ? 'Retry failed photos' : 'Analysis complete';
+  analyzeButton.textContent = hasPhotosToRetry ? 'Retry failed images' : 'Analysis complete';
   choosePhotosButton.disabled = false;
   photoInput.disabled = false;
   isAnalyzing = false;

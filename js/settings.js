@@ -1,5 +1,4 @@
-// Pixel cutoffs describe what the analyzer measures. Classification rules
-// will use the other settings in a later step.
+// Keep analysis cutoffs and classification rules in one editable settings object.
 export const DEFAULT_SETTINGS = {
   analysis: {
     maxDimension: 800,
@@ -18,5 +17,8 @@ export const DEFAULT_SETTINGS = {
   },
   sharpness: {
     badBelow: 200,
+  },
+  classification: {
+    needsEditingIssueCount: 2,
   },
 };
