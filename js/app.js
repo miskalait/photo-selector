@@ -17,6 +17,7 @@ import {
   saveSettings,
 } from './settings.js';
 import { classifyImage } from './scoring.js';
+import { createCategorizedZip, downloadZip } from './zipExporter.js';
 
 const photoInput = document.querySelector('#photo-input');
 const choosePhotosButton = document.querySelector('#choose-photos');
@@ -32,6 +33,9 @@ const settingsForm = document.querySelector('#settings-form');
 const settingsStatus = document.querySelector('#settings-status');
 const resetSettingsButton = document.querySelector('#reset-settings');
 const resultSummary = document.querySelector('#result-summary');
+const exportButton = document.querySelector('#export-button');
+const exportScope = document.querySelector('#export-scope');
+const exportStatus = document.querySelector('#export-status');
 
 // Keep the original files in memory for later analysis and export steps.
 const selectedPhotos = [];
@@ -278,6 +282,38 @@ uploadPanel.addEventListener('drop', (event) => {
 });
 
 analyzeButton.addEventListener('click', analyzeSelectedPhotos);
+
+exportButton.addEventListener('click', async () => {
+  const categorizedPhotos = selectedPhotos
+    .filter((photo) => photo.classification?.category)
+    .map((photo) => ({ file: photo.file, category: photo.classification.category }));
+  const scope = exportScope.value;
+  const scopeLabel = scope === 'ALL' ? 'all categories' : `${scope.replace('_', ' ')} images`;
+
+  exportButton.disabled = true;
+  exportScope.disabled = true;
+  exportStatus.textContent = `Preparing ${scopeLabel} for ZIP export...`;
+
+  try {
+    const zipBlob = await createCategorizedZip(
+      categorizedPhotos,
+      scope,
+      (completed, total, fileName) => {
+        exportStatus.textContent = `Preparing image ${completed} of ${total}: ${fileName}`;
+      },
+    );
+
+    downloadZip(zipBlob);
+    exportStatus.textContent = 'ZIP download started. Original image files are included without recompression.';
+  } catch (error) {
+    exportStatus.textContent = error instanceof Error
+      ? `Could not create ZIP: ${error.message}`
+      : 'Could not create ZIP. Please try a smaller selection.';
+  } finally {
+    exportButton.disabled = false;
+    exportScope.disabled = false;
+  }
+});
 
 photoGrid.addEventListener('click', (event) => {
   const openButton = event.target.closest('[data-photo-index]');

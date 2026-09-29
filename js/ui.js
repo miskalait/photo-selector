@@ -241,6 +241,7 @@ export function updateResultSummary(photos, activeFilter = 'ALL') {
   const resultSummary = document.querySelector('#result-summary');
   const reviewActions = document.querySelector('#review-actions');
   const reviewButton = document.querySelector('#review-check-button');
+  const exportControls = document.querySelector('#export-controls');
   const counts = {
     ALL: photos.length,
     GOOD: 0,
@@ -268,6 +269,7 @@ export function updateResultSummary(photos, activeFilter = 'ALL') {
   resultSummary.hidden = photos.length === 0;
   reviewActions.hidden = counts.CHECK === 0;
   reviewButton.textContent = `Review CHECK images (${counts.CHECK})`;
+  exportControls.hidden = counts.GOOD + counts.CHECK + counts.NEEDS_EDITING === 0;
 }
 
 function addMetric(container, label, value) {

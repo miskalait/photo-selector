@@ -139,6 +139,19 @@
         <div id="review-actions" class="review-actions" hidden>
           <button id="review-check-button" class="secondary-button" type="button">Review CHECK images</button>
         </div>
+        <div id="export-controls" class="export-controls" hidden>
+          <label for="export-scope">Export categorized images</label>
+          <select id="export-scope" name="export-scope">
+            <option value="ALL">All categories</option>
+            <option value="GOOD">GOOD only</option>
+            <option value="CHECK">CHECK only</option>
+            <option value="NEEDS_EDITING">NEEDS EDITING only</option>
+          </select>
+          <button id="export-button" class="secondary-button" type="button">Export ZIP</button>
+          <p id="export-status" class="export-status" role="status" aria-live="polite">
+            ZIP files are created locally and include original image files.
+          </p>
+        </div>
         <p id="filter-empty-message" class="filter-empty-message" role="status" hidden>
           No images in this category yet. Analyze images to see results.
         </p>
