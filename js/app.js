@@ -2,6 +2,7 @@ import { getSupportedImageFiles } from './imageLoader.js';
 import {
   renderPhotoGrid,
   setDropZoneActive,
+  showPhotoDetails,
   updateAnalysisProgress,
   updateResultSummary,
   updateSelectionSummary,
@@ -19,6 +20,10 @@ const photoInput = document.querySelector('#photo-input');
 const choosePhotosButton = document.querySelector('#choose-photos');
 const analyzeButton = document.querySelector('#analyze-button');
 const uploadPanel = document.querySelector('.upload-panel');
+const photoGrid = document.querySelector('#photo-grid');
+const detailDialog = document.querySelector('#photo-detail-dialog');
+const closeDetailsButton = document.querySelector('#close-details');
+const useAutomaticButton = document.querySelector('#use-automatic-classification');
 const settingsForm = document.querySelector('#settings-form');
 const settingsStatus = document.querySelector('#settings-status');
 const resetSettingsButton = document.querySelector('#reset-settings');
@@ -29,6 +34,7 @@ const selectedPhotos = [];
 const selectedFileKeys = new Set();
 let currentSettings = loadSettings();
 let activeFilter = 'ALL';
+let activeDetailPhoto = null;
 let isAnalyzing = false;
 
 function renderCurrentResults() {
@@ -75,13 +81,48 @@ function reclassifyAnalyzedImages() {
 
   for (const photo of selectedPhotos) {
     if (photo.metrics) {
-      photo.classification = classifyImage(photo.metrics, currentSettings);
+      photo.automaticClassification = classifyImage(photo.metrics, currentSettings);
+      photo.classification = getEffectiveClassification(photo);
       reclassifiedCount += 1;
     }
   }
 
   renderCurrentResults();
   return reclassifiedCount;
+}
+
+function getEffectiveClassification(photo) {
+  if (photo.manualClassification) {
+    return {
+      category: photo.manualClassification,
+      issues: photo.automaticClassification?.issues ?? [],
+      isManual: true,
+    };
+  }
+
+  return photo.automaticClassification;
+}
+
+function applyManualClassification(category) {
+  if (!activeDetailPhoto?.metrics) {
+    return;
+  }
+
+  activeDetailPhoto.manualClassification = category;
+  activeDetailPhoto.classification = getEffectiveClassification(activeDetailPhoto);
+  renderCurrentResults();
+  showPhotoDetails(activeDetailPhoto);
+}
+
+function restoreAutomaticClassification() {
+  if (!activeDetailPhoto) {
+    return;
+  }
+
+  delete activeDetailPhoto.manualClassification;
+  activeDetailPhoto.classification = activeDetailPhoto.automaticClassification;
+  renderCurrentResults();
+  showPhotoDetails(activeDetailPhoto);
 }
 
 function getFileKey(file) {
@@ -132,7 +173,8 @@ async function analyzeSelectedPhotos() {
 
     try {
       photo.metrics = await analyzeImage(photo.file, currentSettings);
-      photo.classification = classifyImage(photo.metrics, currentSettings);
+      photo.automaticClassification = classifyImage(photo.metrics, currentSettings);
+      photo.classification = getEffectiveClassification(photo);
       photo.analysisError = false;
     } catch (error) {
       photo.analysisError = true;
@@ -189,6 +231,34 @@ uploadPanel.addEventListener('drop', (event) => {
 });
 
 analyzeButton.addEventListener('click', analyzeSelectedPhotos);
+
+photoGrid.addEventListener('click', (event) => {
+  const openButton = event.target.closest('[data-photo-index]');
+
+  if (!openButton) {
+    return;
+  }
+
+  activeDetailPhoto = selectedPhotos[Number(openButton.dataset.photoIndex)];
+
+  if (activeDetailPhoto) {
+    showPhotoDetails(activeDetailPhoto);
+  }
+});
+
+detailDialog.addEventListener('click', (event) => {
+  const classificationButton = event.target.closest('[data-manual-classification]');
+
+  if (classificationButton) {
+    applyManualClassification(classificationButton.dataset.manualClassification);
+  }
+});
+
+closeDetailsButton.addEventListener('click', () => {
+  detailDialog.close();
+});
+
+useAutomaticButton.addEventListener('click', restoreAutomaticClassification);
 
 resultSummary.addEventListener('click', (event) => {
   const filterButton = event.target.closest('[data-filter]');

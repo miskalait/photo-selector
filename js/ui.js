@@ -10,9 +10,15 @@ export function renderPhotoGrid(photos, activeFilter = 'ALL') {
     const card = document.createElement('article');
     const thumbnail = document.createElement('img');
     const fileName = document.createElement('p');
+    const openButton = document.createElement('button');
 
     card.className = 'photo-card';
     card.setAttribute('role', 'listitem');
+
+    openButton.className = 'photo-card-open';
+    openButton.type = 'button';
+    openButton.dataset.photoIndex = photos.indexOf(photo);
+    openButton.setAttribute('aria-label', `View details for ${photo.file.name}`);
 
     thumbnail.src = photo.previewUrl;
     thumbnail.alt = `Preview of ${photo.file.name}`;
@@ -23,7 +29,8 @@ export function renderPhotoGrid(photos, activeFilter = 'ALL') {
     fileName.textContent = photo.file.name;
     fileName.title = photo.file.name;
 
-    card.append(thumbnail, fileName);
+    openButton.append(thumbnail, fileName);
+    card.append(openButton);
 
     if (photo.classification) {
       const badge = document.createElement('p');
@@ -31,11 +38,15 @@ export function renderPhotoGrid(photos, activeFilter = 'ALL') {
       const className = photo.classification.category.toLowerCase().replace('_', '-');
 
       badge.className = `classification-badge classification-${className}`;
-      badge.textContent = photo.classification.category.replace('_', ' ');
+      badge.textContent = photo.classification.isManual
+        ? `${photo.classification.category.replace('_', ' ')} (manual)`
+        : photo.classification.category.replace('_', ' ');
       reasons.className = 'classification-reasons';
-      reasons.textContent = photo.classification.issues.length > 0
-        ? `Flags: ${photo.classification.issues.join(', ')}`
-        : 'No thresholds flagged';
+      reasons.textContent = photo.classification.isManual
+        ? 'Manual override'
+        : photo.classification.issues.length > 0
+          ? `Flags: ${photo.classification.issues.join(', ')}`
+          : 'No thresholds flagged';
 
       card.append(badge, reasons);
     }
@@ -63,6 +74,99 @@ export function renderPhotoGrid(photos, activeFilter = 'ALL') {
   photoGrid.replaceChildren(photoCards);
   photoGrid.hidden = visiblePhotos.length === 0;
   emptyMessage.hidden = photos.length === 0 || visiblePhotos.length > 0;
+}
+
+export function showPhotoDetails(photo) {
+  const dialog = document.querySelector('#photo-detail-dialog');
+  const preview = document.querySelector('#detail-preview');
+  const heading = document.querySelector('#detail-heading');
+  const fileName = document.querySelector('#detail-filename');
+  const classificationBadge = document.querySelector('#detail-classification');
+  const manualNote = document.querySelector('#detail-manual-note');
+  const metricsList = document.querySelector('#detail-metrics');
+  const problemsList = document.querySelector('#detail-problems');
+  const useAutomaticButton = document.querySelector('#use-automatic-classification');
+
+  preview.src = photo.previewUrl;
+  preview.alt = `Preview of ${photo.file.name}`;
+  heading.textContent = 'Image details';
+  fileName.textContent = photo.file.name;
+  classificationBadge.className = 'classification-badge';
+
+  if (photo.classification) {
+    const className = photo.classification.category.toLowerCase().replace('_', '-');
+    classificationBadge.classList.add(`classification-${className}`);
+    classificationBadge.textContent = photo.classification.isManual
+      ? `${photo.classification.category.replace('_', ' ')} (manual)`
+      : photo.classification.category.replace('_', ' ');
+  } else {
+    classificationBadge.textContent = 'Not analyzed yet';
+  }
+
+  manualNote.hidden = !photo.manualClassification;
+
+  if (photo.manualClassification) {
+    const automaticIssues = photo.automaticClassification?.issues ?? [];
+    manualNote.textContent = automaticIssues.length > 0
+      ? `Manual override is active. Automatic flags: ${automaticIssues.join(', ')}.`
+      : 'Manual override is active. The automatic analysis did not flag any thresholds.';
+  }
+
+  metricsList.replaceChildren();
+
+  if (photo.metrics) {
+    addDetailMetric(metricsList, 'Image size', `${photo.metrics.width} x ${photo.metrics.height}`);
+    addDetailMetric(metricsList, 'Average brightness', photo.metrics.averageBrightness.toFixed(1));
+    addDetailMetric(metricsList, 'Very dark pixels', formatPercent(photo.metrics.veryDarkPercent));
+    addDetailMetric(metricsList, 'Very bright pixels', formatPercent(photo.metrics.veryBrightPercent));
+    addDetailMetric(metricsList, 'Shadow clipping', formatPercent(photo.metrics.shadowClippingPercent));
+    addDetailMetric(metricsList, 'Highlight clipping', formatPercent(photo.metrics.highlightClippingPercent));
+    addDetailMetric(metricsList, 'Sharpness score', photo.metrics.sharpnessScore.toFixed(1));
+  } else {
+    addDetailMetric(metricsList, 'Measurements', 'Analyze this image first.');
+  }
+
+  problemsList.replaceChildren();
+  const automaticIssues = photo.automaticClassification?.issues ?? [];
+
+  if (!photo.metrics) {
+    addProblem(problemsList, 'Analyze this image to see automatic flags.');
+  } else if (automaticIssues.length === 0) {
+    addProblem(problemsList, 'No problems flagged by the current thresholds.');
+  } else {
+    for (const issue of automaticIssues) {
+      addProblem(problemsList, issue);
+    }
+  }
+
+  for (const button of dialog.querySelectorAll('[data-manual-classification]')) {
+    button.disabled = !photo.metrics;
+    button.setAttribute(
+      'aria-pressed',
+      String(button.dataset.manualClassification === photo.classification?.category),
+    );
+  }
+
+  useAutomaticButton.hidden = !photo.manualClassification;
+
+  if (!dialog.open) {
+    dialog.showModal();
+  }
+}
+
+function addDetailMetric(container, label, value) {
+  const metricLabel = document.createElement('dt');
+  const metricValue = document.createElement('dd');
+
+  metricLabel.textContent = label;
+  metricValue.textContent = value;
+  container.append(metricLabel, metricValue);
+}
+
+function addProblem(container, message) {
+  const problem = document.createElement('li');
+  problem.textContent = message;
+  container.append(problem);
 }
 
 export function updateResultSummary(photos, activeFilter = 'ALL') {

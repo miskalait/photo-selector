@@ -141,6 +141,38 @@
         </p>
         <div id="photo-grid" class="photo-grid" role="list" aria-label="Selected photo previews" hidden></div>
       </section>
+
+      <dialog id="photo-detail-dialog" class="detail-dialog" aria-labelledby="detail-heading">
+        <div class="detail-header">
+          <div>
+            <p class="detail-eyebrow">IMAGE DETAILS</p>
+            <h2 id="detail-heading">Selected image</h2>
+            <p id="detail-filename" class="detail-filename"></p>
+          </div>
+          <button id="close-details" class="secondary-button" type="button">Close</button>
+        </div>
+        <div class="detail-layout">
+          <img id="detail-preview" class="detail-preview" alt="" />
+          <div class="detail-information">
+            <p id="detail-classification" class="classification-badge"></p>
+            <p id="detail-manual-note" class="detail-note" hidden></p>
+            <h3>Measurements</h3>
+            <dl id="detail-metrics" class="detail-metrics"></dl>
+            <h3>Automatic flags</h3>
+            <ul id="detail-problems" class="detail-problems"></ul>
+            <h3>Set classification</h3>
+            <p class="detail-note">Choose a category to override the automatic result.</p>
+            <div class="detail-actions" role="group" aria-label="Set image classification">
+              <button class="classification-choice classification-good" type="button" data-manual-classification="GOOD">GOOD</button>
+              <button class="classification-choice classification-check" type="button" data-manual-classification="CHECK">CHECK</button>
+              <button class="classification-choice classification-needs-editing" type="button" data-manual-classification="NEEDS_EDITING">NEEDS EDITING</button>
+            </div>
+            <button id="use-automatic-classification" class="secondary-button" type="button" hidden>
+              Use automatic result
+            </button>
+          </div>
+        </div>
+      </dialog>
     </main>
   </body>
 </html>
