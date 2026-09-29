@@ -1,8 +1,12 @@
-export function renderPhotoGrid(photos) {
+export function renderPhotoGrid(photos, activeFilter = 'ALL') {
   const photoGrid = document.querySelector('#photo-grid');
+  const emptyMessage = document.querySelector('#filter-empty-message');
   const photoCards = document.createDocumentFragment();
+  const visiblePhotos = activeFilter === 'ALL'
+    ? photos
+    : photos.filter((photo) => photo.classification?.category === activeFilter);
 
-  for (const photo of photos) {
+  for (const photo of visiblePhotos) {
     const card = document.createElement('article');
     const thumbnail = document.createElement('img');
     const fileName = document.createElement('p');
@@ -57,7 +61,37 @@ export function renderPhotoGrid(photos) {
   }
 
   photoGrid.replaceChildren(photoCards);
-  photoGrid.hidden = photos.length === 0;
+  photoGrid.hidden = visiblePhotos.length === 0;
+  emptyMessage.hidden = photos.length === 0 || visiblePhotos.length > 0;
+}
+
+export function updateResultSummary(photos, activeFilter = 'ALL') {
+  const resultSummary = document.querySelector('#result-summary');
+  const counts = {
+    ALL: photos.length,
+    GOOD: 0,
+    CHECK: 0,
+    NEEDS_EDITING: 0,
+  };
+
+  for (const photo of photos) {
+    const category = photo.classification?.category;
+
+    if (category === 'GOOD' || category === 'CHECK' || category === 'NEEDS_EDITING') {
+      counts[category] += 1;
+    }
+  }
+
+  document.querySelector('#count-all').textContent = counts.ALL;
+  document.querySelector('#count-good').textContent = counts.GOOD;
+  document.querySelector('#count-check').textContent = counts.CHECK;
+  document.querySelector('#count-needs-editing').textContent = counts.NEEDS_EDITING;
+
+  for (const button of resultSummary.querySelectorAll('[data-filter]')) {
+    button.setAttribute('aria-pressed', button.dataset.filter === activeFilter);
+  }
+
+  resultSummary.hidden = photos.length === 0;
 }
 
 function addMetric(container, label, value) {

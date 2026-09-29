@@ -122,6 +122,23 @@
           </div>
           <progress id="analysis-progress-bar" max="100" value="0" aria-label="Photo analysis progress"></progress>
         </div>
+        <div id="result-summary" class="result-summary" role="group" aria-label="Filter images by result" hidden>
+          <button class="filter-button" type="button" data-filter="ALL" aria-pressed="true">
+            <span>ALL</span><span id="count-all" class="result-count">0</span>
+          </button>
+          <button class="filter-button filter-good" type="button" data-filter="GOOD" aria-pressed="false">
+            <span>GOOD</span><span id="count-good" class="result-count">0</span>
+          </button>
+          <button class="filter-button filter-check" type="button" data-filter="CHECK" aria-pressed="false">
+            <span>CHECK</span><span id="count-check" class="result-count">0</span>
+          </button>
+          <button class="filter-button filter-needs-editing" type="button" data-filter="NEEDS_EDITING" aria-pressed="false">
+            <span>NEEDS EDITING</span><span id="count-needs-editing" class="result-count">0</span>
+          </button>
+        </div>
+        <p id="filter-empty-message" class="filter-empty-message" role="status" hidden>
+          No images in this category yet. Analyze images to see results.
+        </p>
         <div id="photo-grid" class="photo-grid" role="list" aria-label="Selected photo previews" hidden></div>
       </section>
     </main>

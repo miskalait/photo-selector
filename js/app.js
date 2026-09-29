@@ -3,6 +3,7 @@ import {
   renderPhotoGrid,
   setDropZoneActive,
   updateAnalysisProgress,
+  updateResultSummary,
   updateSelectionSummary,
 } from './ui.js';
 import { analyzeImage } from './imageAnalysis.js';
@@ -21,12 +22,19 @@ const uploadPanel = document.querySelector('.upload-panel');
 const settingsForm = document.querySelector('#settings-form');
 const settingsStatus = document.querySelector('#settings-status');
 const resetSettingsButton = document.querySelector('#reset-settings');
+const resultSummary = document.querySelector('#result-summary');
 
 // Keep the original files in memory for later analysis and export steps.
 const selectedPhotos = [];
 const selectedFileKeys = new Set();
 let currentSettings = loadSettings();
+let activeFilter = 'ALL';
 let isAnalyzing = false;
+
+function renderCurrentResults() {
+  updateResultSummary(selectedPhotos, activeFilter);
+  renderPhotoGrid(selectedPhotos, activeFilter);
+}
 
 function updateSettingsForm(settings) {
   document.querySelector('#too-dark').value = settings.exposure.tooDark;
@@ -72,7 +80,7 @@ function reclassifyAnalyzedImages() {
     }
   }
 
-  renderPhotoGrid(selectedPhotos);
+  renderCurrentResults();
   return reclassifiedCount;
 }
 
@@ -98,7 +106,7 @@ function addSelectedFiles(fileList) {
   }
 
   updateSelectionSummary(selectedPhotos.length, addedCount, unsupportedCount);
-  renderPhotoGrid(selectedPhotos);
+  renderCurrentResults();
   analyzeButton.disabled = selectedPhotos.every((photo) => photo.metrics);
 }
 
@@ -136,7 +144,7 @@ async function analyzeSelectedPhotos() {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
-  renderPhotoGrid(selectedPhotos);
+  renderCurrentResults();
   updateAnalysisProgress(photosToAnalyze.length, photosToAnalyze.length, true);
 
   const hasPhotosToRetry = selectedPhotos.some((photo) => !photo.metrics);
@@ -181,6 +189,17 @@ uploadPanel.addEventListener('drop', (event) => {
 });
 
 analyzeButton.addEventListener('click', analyzeSelectedPhotos);
+
+resultSummary.addEventListener('click', (event) => {
+  const filterButton = event.target.closest('[data-filter]');
+
+  if (!filterButton) {
+    return;
+  }
+
+  activeFilter = filterButton.dataset.filter;
+  renderCurrentResults();
+});
 
 settingsForm.addEventListener('submit', (event) => {
   event.preventDefault();
