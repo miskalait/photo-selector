@@ -1,6 +1,8 @@
 import { getSupportedImageFiles } from './imageLoader.js';
 import {
   renderPhotoGrid,
+  showCheckReviewComplete,
+  showCheckReviewPhoto,
   setDropZoneActive,
   showPhotoDetails,
   updateAnalysisProgress,
@@ -24,6 +26,8 @@ const photoGrid = document.querySelector('#photo-grid');
 const detailDialog = document.querySelector('#photo-detail-dialog');
 const closeDetailsButton = document.querySelector('#close-details');
 const useAutomaticButton = document.querySelector('#use-automatic-classification');
+const reviewCheckButton = document.querySelector('#review-check-button');
+const checkReviewDialog = document.querySelector('#check-review-dialog');
 const settingsForm = document.querySelector('#settings-form');
 const settingsStatus = document.querySelector('#settings-status');
 const resetSettingsButton = document.querySelector('#reset-settings');
@@ -35,6 +39,8 @@ const selectedFileKeys = new Set();
 let currentSettings = loadSettings();
 let activeFilter = 'ALL';
 let activeDetailPhoto = null;
+let checkReviewQueue = [];
+let checkReviewIndex = 0;
 let isAnalyzing = false;
 
 function renderCurrentResults() {
@@ -103,14 +109,22 @@ function getEffectiveClassification(photo) {
   return photo.automaticClassification;
 }
 
+function setManualClassification(photo, category) {
+  if (!photo?.metrics) {
+    return false;
+  }
+
+  photo.manualClassification = category;
+  photo.classification = getEffectiveClassification(photo);
+  renderCurrentResults();
+  return true;
+}
+
 function applyManualClassification(category) {
-  if (!activeDetailPhoto?.metrics) {
+  if (!setManualClassification(activeDetailPhoto, category)) {
     return;
   }
 
-  activeDetailPhoto.manualClassification = category;
-  activeDetailPhoto.classification = getEffectiveClassification(activeDetailPhoto);
-  renderCurrentResults();
   showPhotoDetails(activeDetailPhoto);
 }
 
@@ -123,6 +137,39 @@ function restoreAutomaticClassification() {
   activeDetailPhoto.classification = activeDetailPhoto.automaticClassification;
   renderCurrentResults();
   showPhotoDetails(activeDetailPhoto);
+}
+
+function beginCheckReview() {
+  checkReviewQueue = selectedPhotos.filter(
+    (photo) => photo.classification?.category === 'CHECK',
+  );
+  checkReviewIndex = 0;
+
+  if (checkReviewQueue.length > 0) {
+    showCurrentReviewImage();
+  }
+}
+
+function showCurrentReviewImage() {
+  if (checkReviewIndex >= checkReviewQueue.length) {
+    showCheckReviewComplete();
+    return;
+  }
+
+  showCheckReviewPhoto(
+    checkReviewQueue[checkReviewIndex],
+    checkReviewIndex,
+    checkReviewQueue.length,
+  );
+}
+
+function moveReviewTo(index) {
+  if (index < 0) {
+    return;
+  }
+
+  checkReviewIndex = index;
+  showCurrentReviewImage();
 }
 
 function getFileKey(file) {
@@ -259,6 +306,43 @@ closeDetailsButton.addEventListener('click', () => {
 });
 
 useAutomaticButton.addEventListener('click', restoreAutomaticClassification);
+
+reviewCheckButton.addEventListener('click', beginCheckReview);
+
+checkReviewDialog.addEventListener('click', (event) => {
+  const classificationButton = event.target.closest('[data-review-classification]');
+
+  if (!classificationButton) {
+    return;
+  }
+
+  const currentPhoto = checkReviewQueue[checkReviewIndex];
+
+  if (setManualClassification(currentPhoto, classificationButton.dataset.reviewClassification)) {
+    moveReviewTo(checkReviewIndex + 1);
+  }
+});
+
+document.querySelector('#review-previous').addEventListener('click', () => {
+  moveReviewTo(checkReviewIndex - 1);
+});
+
+document.querySelector('#review-next').addEventListener('click', () => {
+  moveReviewTo(checkReviewIndex + 1);
+});
+
+document.querySelector('#close-review').addEventListener('click', () => {
+  checkReviewDialog.close();
+});
+
+document.querySelector('#finish-review').addEventListener('click', () => {
+  checkReviewDialog.close();
+});
+
+checkReviewDialog.addEventListener('close', () => {
+  checkReviewQueue = [];
+  checkReviewIndex = 0;
+});
 
 resultSummary.addEventListener('click', (event) => {
   const filterButton = event.target.closest('[data-filter]');

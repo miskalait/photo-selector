@@ -154,6 +154,74 @@ export function showPhotoDetails(photo) {
   }
 }
 
+export function showCheckReviewPhoto(photo, index, totalCount) {
+  const dialog = document.querySelector('#check-review-dialog');
+  const reviewContent = document.querySelector('#review-content');
+  const reviewComplete = document.querySelector('#review-complete');
+
+  document.querySelector('#review-heading').textContent = `CHECK - ${index + 1} / ${totalCount}`;
+  document.querySelector('#review-preview').src = photo.previewUrl;
+  document.querySelector('#review-preview').alt = `Preview of ${photo.file.name}`;
+  document.querySelector('#review-filename').textContent = photo.file.name;
+  document.querySelector('#review-previous').disabled = index === 0;
+  document.querySelector('#review-next').textContent = index === totalCount - 1 ? 'Finish' : 'Next';
+
+  const metricsList = document.querySelector('#review-metrics');
+  metricsList.replaceChildren();
+  addDetailMetric(metricsList, 'Image size', `${photo.metrics.width} x ${photo.metrics.height}`);
+  addDetailMetric(metricsList, 'Average brightness', photo.metrics.averageBrightness.toFixed(1));
+  addDetailMetric(metricsList, 'Very dark pixels', formatPercent(photo.metrics.veryDarkPercent));
+  addDetailMetric(metricsList, 'Very bright pixels', formatPercent(photo.metrics.veryBrightPercent));
+  addDetailMetric(metricsList, 'Shadow clipping', formatPercent(photo.metrics.shadowClippingPercent));
+  addDetailMetric(metricsList, 'Highlight clipping', formatPercent(photo.metrics.highlightClippingPercent));
+  addDetailMetric(metricsList, 'Sharpness score', photo.metrics.sharpnessScore.toFixed(1));
+
+  const flagsList = document.querySelector('#review-flags');
+  flagsList.replaceChildren();
+  const automaticIssues = photo.automaticClassification?.issues ?? [];
+
+  if (automaticIssues.length === 0) {
+    addProblem(flagsList, 'No problems flagged by the current thresholds.');
+  } else {
+    for (const issue of automaticIssues) {
+      addProblem(flagsList, issue);
+    }
+  }
+
+  const manualNote = document.querySelector('#review-manual-note');
+  manualNote.hidden = !photo.manualClassification;
+
+  if (photo.manualClassification) {
+    manualNote.textContent = `Current category is a manual override: ${photo.manualClassification.replace('_', ' ')}.`;
+  }
+
+  for (const button of dialog.querySelectorAll('[data-review-classification]')) {
+    button.setAttribute(
+      'aria-pressed',
+      String(button.dataset.reviewClassification === photo.classification.category),
+    );
+  }
+
+  reviewContent.hidden = false;
+  reviewComplete.hidden = true;
+
+  if (!dialog.open) {
+    dialog.showModal();
+  }
+}
+
+export function showCheckReviewComplete() {
+  const dialog = document.querySelector('#check-review-dialog');
+
+  document.querySelector('#review-heading').textContent = 'Review complete';
+  document.querySelector('#review-content').hidden = true;
+  document.querySelector('#review-complete').hidden = false;
+
+  if (!dialog.open) {
+    dialog.showModal();
+  }
+}
+
 function addDetailMetric(container, label, value) {
   const metricLabel = document.createElement('dt');
   const metricValue = document.createElement('dd');
@@ -171,6 +239,8 @@ function addProblem(container, message) {
 
 export function updateResultSummary(photos, activeFilter = 'ALL') {
   const resultSummary = document.querySelector('#result-summary');
+  const reviewActions = document.querySelector('#review-actions');
+  const reviewButton = document.querySelector('#review-check-button');
   const counts = {
     ALL: photos.length,
     GOOD: 0,
@@ -196,6 +266,8 @@ export function updateResultSummary(photos, activeFilter = 'ALL') {
   }
 
   resultSummary.hidden = photos.length === 0;
+  reviewActions.hidden = counts.CHECK === 0;
+  reviewButton.textContent = `Review CHECK images (${counts.CHECK})`;
 }
 
 function addMetric(container, label, value) {

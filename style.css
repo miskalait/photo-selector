@@ -388,6 +388,14 @@ h1 {
   text-align: center;
 }
 
+.review-actions {
+  margin-top: 12px;
+}
+
+.review-actions[hidden] {
+  display: none;
+}
+
 .analysis-progress[hidden] {
   display: none;
 }
@@ -584,6 +592,13 @@ h1 {
   gap: 24px;
 }
 
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+  align-items: start;
+  gap: 24px;
+}
+
 .detail-preview {
   display: block;
   width: 100%;
@@ -669,6 +684,31 @@ h1 {
   min-height: 36px;
 }
 
+.review-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.review-complete {
+  padding: 18px 0 6px;
+  color: var(--color-text-dark);
+}
+
+.review-complete[hidden] {
+  display: none;
+}
+
+.review-complete h3 {
+  margin: 0 0 8px;
+}
+
+.review-complete p {
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -702,6 +742,11 @@ h1 {
   }
 
   .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .review-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }

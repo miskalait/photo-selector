@@ -136,6 +136,9 @@
             <span>NEEDS EDITING</span><span id="count-needs-editing" class="result-count">0</span>
           </button>
         </div>
+        <div id="review-actions" class="review-actions" hidden>
+          <button id="review-check-button" class="secondary-button" type="button">Review CHECK images</button>
+        </div>
         <p id="filter-empty-message" class="filter-empty-message" role="status" hidden>
           No images in this category yet. Analyze images to see results.
         </p>
@@ -171,6 +174,45 @@
               Use automatic result
             </button>
           </div>
+        </div>
+      </dialog>
+
+      <dialog id="check-review-dialog" class="detail-dialog review-dialog" aria-labelledby="review-heading">
+        <div class="detail-header">
+          <div>
+            <p class="detail-eyebrow">CHECK REVIEW</p>
+            <h2 id="review-heading" aria-live="polite">CHECK - 1 / 1</h2>
+          </div>
+          <button id="close-review" class="secondary-button" type="button">Close</button>
+        </div>
+        <div id="review-content" class="review-content">
+          <div class="review-layout">
+            <img id="review-preview" class="detail-preview" alt="" />
+            <div class="detail-information">
+              <p id="review-filename" class="detail-filename"></p>
+              <h3>Analysis</h3>
+              <dl id="review-metrics" class="detail-metrics"></dl>
+              <h3>Automatic flags</h3>
+              <ul id="review-flags" class="detail-problems"></ul>
+              <p id="review-manual-note" class="detail-note" hidden></p>
+              <h3>Choose a category</h3>
+              <p class="detail-note">Your choice is saved as a manual override and advances to the next image.</p>
+              <div class="detail-actions" role="group" aria-label="Choose a review category">
+                <button class="classification-choice classification-good" type="button" data-review-classification="GOOD">GOOD</button>
+                <button class="classification-choice classification-check" type="button" data-review-classification="CHECK">CHECK</button>
+                <button class="classification-choice classification-needs-editing" type="button" data-review-classification="NEEDS_EDITING">NEEDS EDITING</button>
+              </div>
+              <div class="review-navigation">
+                <button id="review-previous" class="secondary-button" type="button">Previous</button>
+                <button id="review-next" class="secondary-button" type="button">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="review-complete" class="review-complete" hidden>
+          <h3>Review complete</h3>
+          <p>You have reached the end of this CHECK collection.</p>
+          <button id="finish-review" class="primary-button" type="button">Close review</button>
         </div>
       </dialog>
     </main>
