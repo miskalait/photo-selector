@@ -81,7 +81,6 @@ export async function listJpegFilesInFolder(folderReference) {
           ...file,
           previewUrl: thumbnailUrl,
           drivePreviewUrl,
-          driveViewUrl,
         };
       }),
   };

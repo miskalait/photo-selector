@@ -128,7 +128,9 @@
             <h2 id="dialog-filename"></h2>
             <p id="dialog-position" class="dialog-position"></p>
           </div>
-          <button id="close-dialog-button" class="icon-button" type="button" aria-label="Close preview">×</button>
+          <button id="close-dialog-button" class="icon-button" type="button" aria-label="Close preview">
+            <img src="svg/close-x.svg" alt="" aria-hidden="true" />
+          </button>
         </div>
         <div class="dialog-image-wrap">
           <button id="dialog-previous-button" class="dialog-nav-button dialog-nav-previous" type="button" aria-label="Previous photo">&#10094;</button>
@@ -137,9 +139,10 @@
           <button id="dialog-next-button" class="dialog-nav-button dialog-nav-next" type="button" aria-label="Next photo">&#10095;</button>
         </div>
         <div class="dialog-actions">
-          <a id="dialog-open-original" class="secondary-button dialog-open-original" target="_blank" rel="noopener noreferrer" hidden>Open original in Drive</a>
-          <button id="dialog-no-button" class="choice-button choice-no choice-icon" type="button" aria-label="Mark as not selected" title="Thumbs down">&#128078;&#65038;</button>
-          <button id="dialog-yes-button" class="choice-button choice-yes choice-icon" type="button" aria-label="Select this photo" title="Thumbs up">&#128077;&#65038;</button>
+          <div class="dialog-choice-group" role="group" aria-label="Photo selection">
+            <button id="dialog-no-button" class="choice-button choice-no choice-icon" type="button" aria-label="Mark as not selected" title="Thumbs down">&#128078;&#65038;</button>
+            <button id="dialog-yes-button" class="choice-button choice-yes choice-icon" type="button" aria-label="Select this photo" title="Thumbs up">&#128077;&#65038;</button>
+          </div>
         </div>
       </dialog>
     </main>

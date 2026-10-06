@@ -25,7 +25,6 @@ const dialogFilename = document.querySelector('#dialog-filename');
 const dialogPosition = document.querySelector('#dialog-position');
 const dialogImage = document.querySelector('#dialog-image');
 const dialogDriveFrame = document.querySelector('#dialog-drive-frame');
-const dialogOpenOriginal = document.querySelector('#dialog-open-original');
 const closeDialogButton = document.querySelector('#close-dialog-button');
 const dialogPreviousButton = document.querySelector('#dialog-previous-button');
 const dialogNextButton = document.querySelector('#dialog-next-button');
@@ -491,8 +490,6 @@ async function openPhotoPreview(photoId) {
   dialogImage.hidden = true;
   dialogDriveFrame.removeAttribute('src');
   dialogDriveFrame.hidden = true;
-  dialogOpenOriginal.hidden = !photo.driveViewUrl;
-  if (photo.driveViewUrl) dialogOpenOriginal.href = photo.driveViewUrl;
   dialogFilename.dataset.loading = 'true';
   dialogYesButton.setAttribute('aria-pressed', String(selectedPhotoIds.has(photo.id)));
   dialogNoButton.setAttribute('aria-pressed', String(!selectedPhotoIds.has(photo.id)));
