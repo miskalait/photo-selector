@@ -5,227 +5,141 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Screen photo quality locally in your browser."
+      content="Choose the photos you want edited from a Google Drive gallery."
     />
-    <title>Image Analyzer</title>
+    <title>Photo Selection Gallery</title>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="js/app.js"></script>
   </head>
   <body>
     <main class="page-shell">
       <header class="page-header">
-        <h1>Image Analyzer</h1>
+        <p class="eyebrow">PHOTO SELECTION</p>
+        <h1>Choose your photos</h1>
         <p class="intro">
-          Sort through a batch of images and find the ones that may need a closer look.
+          Review the JPEG previews and mark the photos you would like edited.
         </p>
       </header>
 
-      <section class="upload-panel" aria-labelledby="upload-heading">
-        <h2 class="upload-heading" id="upload-heading">Choose images to get started</h2>
-        <p class="upload-help">Drag images here, or select them from your device.</p>
-
-        <div id="drop-zone" class="drop-zone">
-          <input
-            id="photo-input"
-            class="visually-hidden"
-            type="file"
-            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-            multiple
-          />
-          <button id="choose-photos" class="primary-button" type="button">
-            Choose images
-          </button>
-          <p class="file-types">JPEG, PNG, or WebP · Select multiple files</p>
-        </div>
-
-        <p class="privacy-note">Images stay on your device. Nothing is uploaded.</p>
-      </section>
-
-      <details class="settings-panel">
-        <summary>Analysis settings</summary>
-        <p class="settings-help">
-          Set the limits used for classification. Changes are saved in this browser and reclassify
-          analyzed images without measuring them again.
-        </p>
-        <form id="settings-form">
-          <div class="settings-grid">
-            <div class="settings-field">
-              <label for="too-dark">Flag as too dark below</label>
-              <div class="input-with-unit">
-                <input id="too-dark" name="too-dark" type="number" min="0" max="255" step="1" required />
-                <span>brightness</span>
-              </div>
-            </div>
-            <div class="settings-field">
-              <label for="too-bright">Flag as too bright above</label>
-              <div class="input-with-unit">
-                <input id="too-bright" name="too-bright" type="number" min="0" max="255" step="1" required />
-                <span>brightness</span>
-              </div>
-            </div>
-            <div class="settings-field">
-              <label for="shadow-clipping">Flag shadow clipping above</label>
-              <div class="input-with-unit">
-                <input id="shadow-clipping" name="shadow-clipping" type="number" min="0" max="100" step="0.1" required />
-                <span>%</span>
-              </div>
-            </div>
-            <div class="settings-field">
-              <label for="highlight-clipping">Flag highlight clipping above</label>
-              <div class="input-with-unit">
-                <input id="highlight-clipping" name="highlight-clipping" type="number" min="0" max="100" step="0.1" required />
-                <span>%</span>
-              </div>
-            </div>
-            <div class="settings-field">
-              <label for="sharpness-limit">Flag sharpness scores below</label>
-              <div class="input-with-unit">
-                <input id="sharpness-limit" name="sharpness-limit" type="number" min="0" max="1040400" step="any" required />
-                <span>score</span>
-              </div>
-            </div>
-            <div class="settings-field">
-              <label for="needs-editing-count">Flag count for Needs Editing</label>
-              <div class="input-with-unit">
-                <input id="needs-editing-count" name="needs-editing-count" type="number" min="2" max="4" step="1" required />
-                <span>issues</span>
-              </div>
-            </div>
-          </div>
-          <div class="settings-actions">
-            <button class="primary-button" type="submit">Save settings</button>
-            <button id="reset-settings" class="secondary-button" type="button">Reset defaults</button>
-          </div>
-          <p id="settings-status" class="settings-status" role="status" aria-live="polite"></p>
-        </form>
-      </details>
-
-      <section class="selection-panel" aria-labelledby="selection-heading">
-        <div class="selection-heading-row">
+      <section class="connect-panel" aria-labelledby="connect-heading">
+        <div class="section-heading">
           <div>
-            <h2 id="selection-heading">Selected images</h2>
+            <p class="step-label">QUICK TEST</p>
+            <h2 id="connect-heading">Try the selector with local JPEGs</h2>
           </div>
-          <p id="selection-count" class="selection-count">0 images</p>
+          <span class="step-number" aria-hidden="true">01</span>
         </div>
-        <p id="selection-message" class="selection-message" role="status" aria-live="polite">
-          No images selected yet. Choose or drop JPEG, PNG, or WebP files above.
+        <p class="panel-copy">
+          Choose preview photos from this device to try Yes/No selection and WhatsApp sharing.
+          They stay in your browser and are not uploaded.
         </p>
-        <div class="analysis-actions">
-          <button id="analyze-button" class="primary-button" type="button" disabled>
-            Analyze images
-          </button>
-        </div>
-        <div id="analysis-progress" class="analysis-progress" aria-live="polite" hidden>
-          <div class="progress-labels">
-            <span id="analysis-status">Ready to analyze</span>
-            <span id="analysis-count">0 / 0</span>
-          </div>
-          <progress id="analysis-progress-bar" max="100" value="0" aria-label="Photo analysis progress"></progress>
-        </div>
-        <div id="result-summary" class="result-summary" role="group" aria-label="Filter images by result" hidden>
-          <button class="filter-button" type="button" data-filter="ALL" aria-pressed="true">
-            <span>ALL</span><span id="count-all" class="result-count">0</span>
-          </button>
-          <button class="filter-button filter-good" type="button" data-filter="GOOD" aria-pressed="false">
-            <span>GOOD</span><span id="count-good" class="result-count">0</span>
-          </button>
-          <button class="filter-button filter-check" type="button" data-filter="CHECK" aria-pressed="false">
-            <span>CHECK</span><span id="count-check" class="result-count">0</span>
-          </button>
-          <button class="filter-button filter-needs-editing" type="button" data-filter="NEEDS_EDITING" aria-pressed="false">
-            <span>NEEDS EDITING</span><span id="count-needs-editing" class="result-count">0</span>
-          </button>
-        </div>
-        <div id="review-actions" class="review-actions" hidden>
-          <button id="review-check-button" class="secondary-button" type="button">Review CHECK images</button>
-        </div>
-        <div id="export-controls" class="export-controls" hidden>
-          <label for="export-scope">Export categorized images</label>
-          <select id="export-scope" name="export-scope">
-            <option value="ALL">All categories</option>
-            <option value="GOOD">GOOD only</option>
-            <option value="CHECK">CHECK only</option>
-            <option value="NEEDS_EDITING">NEEDS EDITING only</option>
-          </select>
-          <button id="export-button" class="secondary-button" type="button">Export ZIP</button>
-          <p id="export-status" class="export-status" role="status" aria-live="polite">
-            ZIP files are created locally and include original image files.
-          </p>
-        </div>
-        <p id="filter-empty-message" class="filter-empty-message" role="status" hidden>
-          No images in this category yet. Analyze images to see results.
-        </p>
-        <div id="photo-grid" class="photo-grid" role="list" aria-label="Selected photo previews" hidden></div>
-      </section>
+        <input
+          id="local-photo-input"
+          class="visually-hidden"
+          type="file"
+          accept="image/jpeg,.jpg,.jpeg"
+          multiple
+        />
+        <button id="local-photo-button" class="secondary-button" type="button">
+          Choose local JPEGs
+        </button>
 
-      <dialog id="photo-detail-dialog" class="detail-dialog" aria-labelledby="detail-heading">
-        <div class="detail-header">
-          <div>
-            <p class="detail-eyebrow">IMAGE DETAILS</p>
-            <h2 id="detail-heading">Selected image</h2>
-            <p id="detail-filename" class="detail-filename"></p>
-          </div>
-          <button id="close-details" class="secondary-button" type="button">Close</button>
-        </div>
-        <div class="detail-layout">
-          <img id="detail-preview" class="detail-preview" alt="" />
-          <div class="detail-information">
-            <p id="detail-classification" class="classification-badge"></p>
-            <p id="detail-manual-note" class="detail-note" hidden></p>
-            <h3>Measurements</h3>
-            <dl id="detail-metrics" class="detail-metrics"></dl>
-            <h3>Automatic flags</h3>
-            <ul id="detail-problems" class="detail-problems"></ul>
-            <h3>Set classification</h3>
-            <p class="detail-note">Choose a category to override the automatic result.</p>
-            <div class="detail-actions" role="group" aria-label="Set image classification">
-              <button class="classification-choice classification-good" type="button" data-manual-classification="GOOD">GOOD</button>
-              <button class="classification-choice classification-check" type="button" data-manual-classification="CHECK">CHECK</button>
-              <button class="classification-choice classification-needs-editing" type="button" data-manual-classification="NEEDS_EDITING">NEEDS EDITING</button>
-            </div>
-            <button id="use-automatic-classification" class="secondary-button" type="button" hidden>
-              Use automatic result
+        <div class="section-divider"><span>OR CONNECT GOOGLE DRIVE</span></div>
+        <p class="panel-copy">
+          Paste a Google Drive folder link. The folder must be shared as Anyone with the link -
+          Viewer so the gallery can list and show its JPEG previews without Google sign-in.
+        </p>
+        <form id="folder-form" class="folder-form">
+          <label for="folder-link">Google Drive folder link</label>
+          <div class="folder-input-row">
+            <input
+              id="folder-link"
+              name="folder-link"
+              type="url"
+              inputmode="url"
+              placeholder="https://drive.google.com/drive/folders/..."
+              autocomplete="url"
+              required
+            />
+            <button id="connect-button" class="primary-button" type="submit">
+              Load public folder
             </button>
           </div>
-        </div>
-      </dialog>
+        </form>
+        <p id="connection-status" class="status-message" role="status" aria-live="polite">
+          Only use a folder intended to be public to anyone with its link. The app does not
+          upload or store photos or selections.
+        </p>
+      </section>
 
-      <dialog id="check-review-dialog" class="detail-dialog review-dialog" aria-labelledby="review-heading">
-        <div class="detail-header">
+      <section id="gallery-section" class="gallery-section" aria-labelledby="gallery-heading" hidden>
+        <div class="gallery-title-row">
           <div>
-            <p class="detail-eyebrow">CHECK REVIEW</p>
-            <h2 id="review-heading" aria-live="polite">CHECK - 1 / 1</h2>
+            <p class="step-label">YOUR GALLERY</p>
+            <h2 id="gallery-heading">Photo previews</h2>
+            <p id="folder-name" class="folder-name"></p>
           </div>
-          <button id="close-review" class="secondary-button" type="button">Close</button>
+          <button id="reconnect-button" class="text-button" type="button">
+            Reload folder
+          </button>
         </div>
-        <div id="review-content" class="review-content">
-          <div class="review-layout">
-            <img id="review-preview" class="detail-preview" alt="" />
-            <div class="detail-information">
-              <p id="review-filename" class="detail-filename"></p>
-              <h3>Analysis</h3>
-              <dl id="review-metrics" class="detail-metrics"></dl>
-              <h3>Automatic flags</h3>
-              <ul id="review-flags" class="detail-problems"></ul>
-              <p id="review-manual-note" class="detail-note" hidden></p>
-              <h3>Choose a category</h3>
-              <p class="detail-note">Your choice is saved as a manual override and advances to the next image.</p>
-              <div class="detail-actions" role="group" aria-label="Choose a review category">
-                <button class="classification-choice classification-good" type="button" data-review-classification="GOOD">GOOD</button>
-                <button class="classification-choice classification-check" type="button" data-review-classification="CHECK">CHECK</button>
-                <button class="classification-choice classification-needs-editing" type="button" data-review-classification="NEEDS_EDITING">NEEDS EDITING</button>
-              </div>
-              <div class="review-navigation">
-                <button id="review-previous" class="secondary-button" type="button">Previous</button>
-                <button id="review-next" class="secondary-button" type="button">Next</button>
-              </div>
+
+        <div class="gallery-toolbar">
+          <p id="photo-count" class="photo-count">Loading photos…</p>
+          <div class="filter-buttons" role="group" aria-label="Filter photos">
+            <button class="filter-button is-active" type="button" data-filter="ALL" aria-pressed="true">All</button>
+            <button class="filter-button" type="button" data-filter="YES" aria-pressed="false">Yes</button>
+            <button class="filter-button" type="button" data-filter="NO" aria-pressed="false">No</button>
+          </div>
+        </div>
+
+        <div id="photo-grid" class="photo-grid" role="list" aria-label="Photos in the shared Drive folder"></div>
+
+        <div class="selection-panel" aria-labelledby="selection-heading">
+          <div class="selection-heading-row">
+            <div>
+              <p class="step-label">YOUR PICKS</p>
+              <h2 id="selection-heading">Selected for editing</h2>
             </div>
+            <p id="selection-count" class="selection-count">0 photos</p>
           </div>
+          <p id="selection-empty" class="selection-empty">
+            Photos marked Yes will appear here. You can change your choices before sharing.
+          </p>
+          <ul id="selected-photo-list" class="selected-photo-list" aria-live="polite"></ul>
+          <div class="share-actions">
+            <button id="copy-list-button" class="secondary-button" type="button" disabled>
+              Copy filename list
+            </button>
+            <button id="whatsapp-button" class="primary-button" type="button" disabled>
+              Send list to WhatsApp
+            </button>
+          </div>
+          <p id="share-status" class="status-message" role="status" aria-live="polite">
+            Your choices stay in this browser until you copy or send the list.
+          </p>
         </div>
-        <div id="review-complete" class="review-complete" hidden>
-          <h3>Review complete</h3>
-          <p>You have reached the end of this CHECK collection.</p>
-          <button id="finish-review" class="primary-button" type="button">Close review</button>
+      </section>
+
+      <dialog id="photo-dialog" class="photo-dialog" aria-labelledby="dialog-filename">
+        <div class="dialog-header">
+          <div>
+            <p class="step-label">PHOTO PREVIEW</p>
+            <h2 id="dialog-filename"></h2>
+            <p id="dialog-position" class="dialog-position"></p>
+          </div>
+          <button id="close-dialog-button" class="icon-button" type="button" aria-label="Close preview">×</button>
+        </div>
+        <div class="dialog-image-wrap">
+          <button id="dialog-previous-button" class="dialog-nav-button dialog-nav-previous" type="button" aria-label="Previous photo">&#10094;</button>
+          <img id="dialog-image" alt="" />
+          <iframe id="dialog-drive-frame" title="Full photo preview in Google Drive" allow="fullscreen" allowfullscreen hidden></iframe>
+          <button id="dialog-next-button" class="dialog-nav-button dialog-nav-next" type="button" aria-label="Next photo">&#10095;</button>
+        </div>
+        <div class="dialog-actions">
+          <a id="dialog-open-original" class="secondary-button dialog-open-original" target="_blank" rel="noopener noreferrer" hidden>Open original in Drive</a>
+          <button id="dialog-no-button" class="choice-button choice-no choice-icon" type="button" aria-label="Mark as not selected" title="Thumbs down">&#128078;&#65038;</button>
+          <button id="dialog-yes-button" class="choice-button choice-yes choice-icon" type="button" aria-label="Select this photo" title="Thumbs up">&#128077;&#65038;</button>
         </div>
       </dialog>
     </main>
