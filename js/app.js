@@ -10,6 +10,8 @@ const reconnectButton = document.querySelector('#reconnect-button');
 const localPhotoInput = document.querySelector('#local-photo-input');
 const localPhotoButton = document.querySelector('#local-photo-button');
 const connectionStatus = document.querySelector('#connection-status');
+const connectPanel = document.querySelector('#connect-panel');
+const changeSourceButton = document.querySelector('#change-source-button');
 const gallerySection = document.querySelector('#gallery-section');
 const folderNameLabel = document.querySelector('#folder-name');
 const photoCountLabel = document.querySelector('#photo-count');
@@ -30,6 +32,153 @@ const dialogPreviousButton = document.querySelector('#dialog-previous-button');
 const dialogNextButton = document.querySelector('#dialog-next-button');
 const dialogYesButton = document.querySelector('#dialog-yes-button');
 const dialogNoButton = document.querySelector('#dialog-no-button');
+const languageToggle = document.querySelector('#language-toggle');
+const languageMenu = document.querySelector('#language-menu');
+const languageOptions = document.querySelectorAll('[data-language]');
+const currentLanguageFlag = document.querySelector('#current-language-flag');
+const currentLanguageLabel = document.querySelector('#current-language-label');
+
+const translations = {
+  en: {
+    pageTitle: 'Photo Selection Gallery', pageHeading: 'Choose your photos',
+    languageLabel: 'Language', english: 'English', indonesian: 'Bahasa Indonesia', intro: 'Review the photo previews and mark the photos you would like edited.',
+    loadPhotos: 'LOAD PHOTOS', collapseSource: 'Collapse photo source options', expandSource: 'Expand photo source options',
+    connectHeading: 'Load photos from Google Drive', driveInstructions: 'Paste a Google Drive folder link. The folder must be shared as Anyone with the link - Viewer so the gallery can list and show its photo previews.',
+    folderLinkLabel: 'Google Drive folder link', loadFolder: 'Load folder', loading: 'Loading...',
+    privacyNotice: 'Only use a folder intended to be public to anyone with its link. The app does not upload or store photos or selections.',
+    orLocal: 'OR SELECT FROM THIS DEVICE', localInstructions: 'Choose local photo previews to try the selector. They stay in your browser and are not uploaded.', chooseLocal: 'Choose local photos',
+    yourGallery: 'YOUR GALLERY', refreshPhotos: 'Refresh photos', loadingPhotos: 'Loading photos…', filterPhotos: 'Filter photos',
+    all: 'All', yes: 'Yes', no: 'No', drivePhotos: 'Photos in the shared Drive folder', yourPicks: 'YOUR PICKS', selectedForEditing: 'Selected for editing',
+    emptySelection: 'Photos marked with a thumbs up appear here. You can change your choices before sharing.', copyList: 'Copy filename list', sendWhatsApp: 'Send list to WhatsApp',
+    shareNotice: 'Your choices stay in this browser until you copy or send the list.', closePreview: 'Close preview', previousPhoto: 'Previous photo', nextPhoto: 'Next photo',
+    drivePreview: 'Full photo preview in Google Drive', photoSelection: 'Photo selection', markNo: 'Mark as not selected', markYes: 'Select this photo', thumbsDown: 'Thumbs down', thumbsUp: 'Thumbs up',
+    photo: '{n} photo', photos: '{n} photos', countSummary: '{total} {photoWord} - {selected} selected', selectedPhotos: 'Selected photos for editing ({n})', gallery: 'Gallery',
+    noSelected: 'No photos selected yet.', noFiltered: 'No photos to show in this filter.', previewBrowse: 'Preview loads as you browse', previewError: 'Could not load this preview. Check that the JPEG is public.',
+    previewOf: 'Preview of {name}', openPreview: 'Open larger preview of {name}', yesFor: 'Yes, {name}', noFor: 'No, {name}', remove: 'Remove', position: '{current} of {total}',
+    copied: 'Filename list copied. You can paste it into a message.', copyBlocked: 'Copy was blocked by the browser. Select the filenames below and copy them manually.',
+    whatsappOpened: 'WhatsApp opened with your selected filenames. Review the message and tap Send.', clipboardUnavailable: 'Clipboard access is unavailable.',
+    invalidLink: 'Paste a valid Google Drive folder link.', wrongLink: 'The link must be a Google Drive folder link.', folderIdMissing: 'I could not find a folder ID in that link. Copy the folder link from Google Drive.',
+    apiKeyMissing: 'Add your Google Drive API key in js/config.js first.', notFolder: 'That Drive link does not point to a folder.', driveNoAccess: 'Google cannot access this folder. Set General access to Anyone with the link - Viewer and try again.',
+    driveRequestFailed: 'Google Drive request failed ({status}).', checkFolder: 'Checking the public Drive folder...', loadingPreviews: 'Loading photo previews from Google Drive...',
+    emptyDrive: 'Folder connected, but it does not contain any photo previews.', connected: 'Connected. Found {n} photo previews.',
+    connectionFailed: 'Could not connect to the Drive folder.', noLocalPhotos: 'Choose one or more photo files to start.', localReady: '{n} local JPEG previews are ready. Nothing was uploaded.',
+    localReadyOne: '1 local JPEG preview is ready. Nothing was uploaded.', noLocalDisplay: 'Could not display this local photo.',
+    noPreviewLink: 'This photo has no preview link.', galleryChanged: 'The gallery changed before this preview loaded.',
+    sourcePublicWarning: 'Only use a folder intended to be public to anyone with its link. The app does not upload or store photos or selections.',
+    headingLocal: 'Local test photos',
+  },
+  id: {
+    pageTitle: 'Galeri Pilihan Foto', pageHeading: 'Pilih foto Anda',
+    languageLabel: 'Bahasa', english: 'Inggris', indonesian: 'Bahasa Indonesia', intro: 'Tinjau pratinjau foto, lalu tandai foto yang ingin Anda minta untuk diedit.',
+    loadPhotos: 'MUAT FOTO', collapseSource: 'Tutup pilihan sumber foto', expandSource: 'Buka pilihan sumber foto',
+    connectHeading: 'Muat foto dari Google Drive', driveInstructions: 'Tempel tautan folder Google Drive. Folder harus dibagikan dengan akses Siapa saja yang memiliki link - Pelihat agar galeri dapat menampilkan pratinjau foto.',
+    folderLinkLabel: 'Tautan folder Google Drive', loadFolder: 'Muat folder', loading: 'Memuat...',
+    privacyNotice: 'Gunakan folder yang memang boleh diakses oleh siapa saja yang memiliki link. Aplikasi tidak mengunggah atau menyimpan foto maupun pilihan Anda.',
+    orLocal: 'ATAU PILIH DARI PERANGKAT INI', localInstructions: 'Pilih foto dari perangkat untuk mencoba aplikasi. Foto tetap di browser dan tidak diunggah.', chooseLocal: 'Pilih foto dari perangkat',
+    yourGallery: 'GALERI ANDA', refreshPhotos: 'Muat ulang foto', loadingPhotos: 'Memuat foto…', filterPhotos: 'Filter foto',
+    all: 'Semua', yes: 'Ya', no: 'Tidak', drivePhotos: 'Foto dalam folder Drive bersama', yourPicks: 'PILIHAN ANDA', selectedForEditing: 'Dipilih untuk diedit',
+    emptySelection: 'Foto yang diberi tanda suka akan muncul di sini. Anda masih bisa mengubah pilihan sebelum membagikannya.', copyList: 'Salin daftar nama file', sendWhatsApp: 'Kirim daftar ke WhatsApp',
+    shareNotice: 'Pilihan Anda tersimpan di browser ini sampai Anda menyalin atau mengirim daftarnya.', closePreview: 'Tutup pratinjau', previousPhoto: 'Foto sebelumnya', nextPhoto: 'Foto berikutnya',
+    drivePreview: 'Pratinjau foto penuh di Google Drive', photoSelection: 'Pilihan foto', markNo: 'Tandai tidak dipilih', markYes: 'Pilih foto ini', thumbsDown: 'Jempol ke bawah', thumbsUp: 'Jempol ke atas',
+    photo: '{n} foto', photos: '{n} foto', countSummary: '{total} foto - {selected} dipilih', selectedPhotos: 'Foto yang dipilih untuk diedit ({n})', gallery: 'Galeri',
+    noSelected: 'Belum ada foto yang dipilih.', noFiltered: 'Tidak ada foto dalam filter ini.', previewBrowse: 'Pratinjau dimuat saat Anda menelusuri foto', previewError: 'Pratinjau tidak dapat dimuat. Pastikan file JPEG dapat diakses publik.',
+    previewOf: 'Pratinjau {name}', openPreview: 'Buka pratinjau lebih besar untuk {name}', yesFor: 'Ya, {name}', noFor: 'Tidak, {name}', remove: 'Hapus', position: '{current} dari {total}',
+    copied: 'Daftar nama file disalin. Anda dapat menempelkannya ke pesan.', copyBlocked: 'Browser memblokir penyalinan. Pilih nama file di bawah, lalu salin secara manual.',
+    whatsappOpened: 'WhatsApp dibuka dengan daftar nama file pilihan Anda. Periksa pesan lalu tekan Kirim.', clipboardUnavailable: 'Akses papan klip tidak tersedia.',
+    invalidLink: 'Tempel tautan folder Google Drive yang valid.', wrongLink: 'Tautan tersebut bukan tautan folder Google Drive.', folderIdMissing: 'ID folder tidak ditemukan di tautan tersebut. Salin tautan folder dari Google Drive.',
+    apiKeyMissing: 'Tambahkan kunci API Google Drive di js/config.js terlebih dahulu.', notFolder: 'Tautan Drive tersebut tidak mengarah ke folder.', driveNoAccess: 'Google tidak dapat mengakses folder ini. Atur Akses umum ke Siapa saja yang memiliki link - Pelihat, lalu coba lagi.',
+    driveRequestFailed: 'Permintaan Google Drive gagal ({status}).', checkFolder: 'Memeriksa folder Drive publik...', loadingPreviews: 'Memuat pratinjau foto dari Google Drive...',
+    emptyDrive: 'Folder terhubung, tetapi tidak berisi pratinjau foto.', connected: 'Terhubung. Ditemukan {n} pratinjau foto.',
+    connectionFailed: 'Tidak dapat terhubung ke folder Drive.', noLocalPhotos: 'Pilih satu atau beberapa file foto untuk memulai.', localReady: '{n} pratinjau JPEG lokal siap. Tidak ada file yang diunggah.',
+    localReadyOne: '1 pratinjau JPEG lokal siap. Tidak ada file yang diunggah.', noLocalDisplay: 'Foto lokal ini tidak dapat ditampilkan.',
+    noPreviewLink: 'Foto ini tidak memiliki tautan pratinjau.', galleryChanged: 'Galeri berubah sebelum pratinjau ini dimuat.', sourcePublicWarning: 'Gunakan folder yang memang boleh diakses oleh siapa saja yang memiliki link. Aplikasi tidak mengunggah atau menyimpan foto maupun pilihan Anda.',
+    headingLocal: 'Foto uji lokal',
+  },
+};
+
+let currentLanguage = localStorage.getItem('photo-selector-language') === 'id' ? 'id' : 'en';
+const t = (key, values = {}) => (translations[currentLanguage][key] ?? translations.en[key] ?? key)
+  .replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
+
+function setLanguage(language) {
+  currentLanguage = language === 'id' ? 'id' : 'en';
+  localStorage.setItem('photo-selector-language', currentLanguage);
+  for (const button of languageOptions) {
+    const isActive = button.dataset.language === currentLanguage;
+    button.setAttribute('aria-pressed', String(isActive));
+  }
+  currentLanguageFlag.src = currentLanguage === 'id' ? 'svg/indonesia.svg' : 'svg/uk.svg';
+  document.documentElement.lang = currentLanguage;
+  document.title = t('pageTitle');
+  document.querySelector('meta[name="description"]').content = currentLanguage === 'id'
+    ? 'Pilih foto yang ingin Anda minta untuk diedit dari galeri Google Drive.'
+    : 'Choose the photos you want edited from a Google Drive gallery.';
+  document.querySelectorAll('[data-i18n]').forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-attr]').forEach((element) => {
+    for (const entry of element.dataset.i18nAttr.split(',')) {
+      const [attribute, key] = entry.split(':');
+      element.setAttribute(attribute, t(key));
+    }
+  });
+  currentLanguageLabel.textContent = t(currentLanguage === 'id' ? 'indonesian' : 'english');
+  setConnectPanelExpanded(changeSourceButton.getAttribute('aria-expanded') === 'true');
+  if (photos.length) {
+    if (!currentFolderId) {
+      currentFolderName = t('headingLocal');
+      folderNameLabel.textContent = currentFolderName;
+    }
+    renderGallery();
+    renderSelection();
+  }
+}
+
+function localizeMessage(message) {
+  const exact = {
+    'Paste a valid Google Drive folder link.': 'invalidLink',
+    'The link must be a Google Drive folder link.': 'wrongLink',
+    'I could not find a folder ID in that link. Copy the folder link from Google Drive.': 'folderIdMissing',
+    'Add your Google Drive API key in js/config.js first.': 'apiKeyMissing',
+    'That Drive link does not point to a folder.': 'notFolder',
+    'Google cannot access this folder. Set General access to Anyone with the link - Viewer and try again.': 'driveNoAccess',
+    'Could not display this local photo.': 'noLocalDisplay',
+    'This photo has no preview link.': 'noPreviewLink',
+    'The gallery changed before this preview loaded.': 'galleryChanged',
+  };
+  if (exact[message]) return t(exact[message]);
+  const failedRequest = message.match(/^Google Drive request failed \((\d+)\)\.$/);
+  if (failedRequest) return t('driveRequestFailed', { status: failedRequest[1] });
+  return message;
+}
+
+function setLanguageMenuOpen(isOpen) {
+  languageToggle.setAttribute('aria-expanded', String(isOpen));
+  languageMenu.hidden = !isOpen;
+}
+
+languageToggle.addEventListener('click', () => {
+  setLanguageMenuOpen(languageToggle.getAttribute('aria-expanded') !== 'true');
+});
+
+for (const option of languageOptions) {
+  option.addEventListener('click', () => {
+    setLanguage(option.dataset.language);
+    setLanguageMenuOpen(false);
+    languageToggle.focus();
+  });
+}
+
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.language-control')) setLanguageMenuOpen(false);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && languageToggle.getAttribute('aria-expanded') === 'true') {
+    setLanguageMenuOpen(false);
+    languageToggle.focus();
+  }
+});
 
 let currentFolderId = '';
 let currentFolderResourceKey = '';
@@ -41,12 +190,18 @@ let activeDialogPhotoId = '';
 let imageObserver = null;
 const pendingPhotoLoads = new Map();
 
+setLanguage(currentLanguage);
+
 folderForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   await connectFolder();
 });
 
 localPhotoButton.addEventListener('click', () => localPhotoInput.click());
+
+changeSourceButton.addEventListener('click', () => {
+  setConnectPanelExpanded(changeSourceButton.getAttribute('aria-expanded') !== 'true');
+});
 
 localPhotoInput.addEventListener('change', (event) => {
   loadLocalPhotos(event.target.files);
@@ -105,9 +260,9 @@ selectedPhotoList.addEventListener('click', (event) => {
 copyListButton.addEventListener('click', async () => {
   try {
     await copyText(buildSelectionMessage());
-    setShareStatus('Filename list copied. You can paste it into a message.', 'success');
+    setShareStatus(t('copied'), 'success');
   } catch {
-    setShareStatus('Copy was blocked by the browser. Select the filenames below and copy them manually.', 'error');
+    setShareStatus(t('copyBlocked'), 'error');
   }
 });
 
@@ -115,7 +270,7 @@ whatsappButton.addEventListener('click', () => {
   const whatsappUrl = new URL('https://wa.me/');
   whatsappUrl.searchParams.set('text', buildSelectionMessage());
   window.open(whatsappUrl.toString(), '_blank', 'noopener,noreferrer');
-  setShareStatus('WhatsApp opened with your selected filenames. Review the message and tap Send.', 'success');
+  setShareStatus(t('whatsappOpened'), 'success');
 });
 
 closeDialogButton.addEventListener('click', () => photoDialog.close());
@@ -138,7 +293,7 @@ photoDialog.addEventListener('keydown', (event) => {
 
 dialogImage.addEventListener('error', () => {
   dialogFilename.dataset.loading = 'false';
-  setConnectionStatus('Could not display this local photo.', 'error');
+    setConnectionStatus(t('noLocalDisplay'), 'error');
 });
 
 photoDialog.addEventListener('click', (event) => {
@@ -163,10 +318,10 @@ async function connectFolder({ reconnect = false } = {}) {
   }
 
   setConnectionBusy(true);
-  setConnectionStatus('Checking the public Drive folder...');
+  setConnectionStatus(t('checkFolder'));
 
   try {
-    setConnectionStatus('Loading JPEG previews from Google Drive...');
+    setConnectionStatus(t('loadingPreviews'));
     const folderData = await listJpegFilesInFolder(folderReference);
     const folderId = folderReference.id;
 
@@ -196,14 +351,15 @@ async function connectFolder({ reconnect = false } = {}) {
 
     renderGallery();
     renderSelection();
+    collapseConnectPanel();
     setConnectionStatus(
       photos.length === 0
-        ? 'Folder connected, but it does not contain any JPEG previews.'
-        : `Connected. Found ${photos.length} JPEG ${photos.length === 1 ? 'preview' : 'previews'}.`,
+        ? t('emptyDrive')
+        : t('connected', { n: photos.length }),
       photos.length === 0 ? 'error' : 'success',
     );
   } catch (error) {
-    setConnectionStatus(error instanceof Error ? error.message : 'Could not connect to the Drive folder.', 'error');
+    setConnectionStatus(error instanceof Error ? localizeMessage(error.message) : t('connectionFailed'), 'error');
   } finally {
     setConnectionBusy(false);
   }
@@ -219,14 +375,14 @@ function loadLocalPhotos(fileList) {
   );
 
   if (localFiles.length === 0) {
-    setConnectionStatus('Choose one or more JPEG preview files to start a local test.', 'error');
+    setConnectionStatus(t('noLocalPhotos'), 'error');
     return;
   }
 
   releasePreviewUrls();
   pendingPhotoLoads.clear();
   currentFolderId = '';
-  currentFolderName = 'Local test photos';
+  currentFolderName = t('headingLocal');
   selectedPhotoIds.clear();
   photos = localFiles.map((file, index) => ({
     id: `local-${index}-${file.name}-${file.size}-${file.lastModified}`,
@@ -249,8 +405,9 @@ function loadLocalPhotos(fileList) {
 
   renderGallery();
   renderSelection();
+  collapseConnectPanel();
   setConnectionStatus(
-    `${photos.length} local JPEG ${photos.length === 1 ? 'preview is' : 'previews are'} ready. Nothing was uploaded.`,
+    photos.length === 1 ? t('localReadyOne') : t('localReady', { n: photos.length }),
     'success',
   );
 }
@@ -271,15 +428,15 @@ function renderGallery() {
     return true;
   });
 
-  photoCountLabel.textContent = `${photos.length} ${photos.length === 1 ? 'photo' : 'photos'} - ${selectedPhotoIds.size} selected`;
+  photoCountLabel.textContent = t('countSummary', { total: photos.length, photoWord: t(photos.length === 1 ? 'photo' : 'photos', { n: photos.length }), selected: selectedPhotoIds.size });
   photoGrid.replaceChildren();
 
   if (visiblePhotos.length === 0) {
     const emptyMessage = document.createElement('p');
     emptyMessage.className = 'selection-empty';
     emptyMessage.textContent = activeFilter === 'YES'
-      ? 'No photos selected yet.'
-      : 'No photos to show in this filter.';
+      ? t('noSelected')
+      : t('noFiltered');
     photoGrid.append(emptyMessage);
     return;
   }
@@ -310,17 +467,17 @@ function createPhotoCard(photo) {
   previewButton.className = 'preview-open-button';
   previewButton.type = 'button';
   previewButton.dataset.previewPhoto = photo.id;
-  previewButton.setAttribute('aria-label', `Open larger preview of ${photo.name}`);
+  previewButton.setAttribute('aria-label', t('openPreview', { name: photo.name }));
 
   const image = document.createElement('img');
-  image.alt = `Preview of ${photo.name}`;
+  image.alt = t('previewOf', { name: photo.name });
   image.dataset.fileId = photo.id;
   image.loading = 'lazy';
   image.decoding = 'async';
   image.addEventListener('error', () => {
     if (useFallbackPreview(image, photo)) return;
 
-    photo.previewError = 'Could not load this preview. Check that the JPEG is public.';
+    photo.previewError = t('previewError');
     const parentCard = image.closest('.photo-card');
     parentCard?.classList.add('has-image-error');
     const message = parentCard?.querySelector('.image-placeholder');
@@ -330,7 +487,7 @@ function createPhotoCard(photo) {
 
   const placeholder = document.createElement('span');
   placeholder.className = 'image-placeholder';
-  placeholder.textContent = photo.previewError || 'Preview loads as you browse';
+  placeholder.textContent = photo.previewError || t('previewBrowse');
   previewButton.append(placeholder);
 
   const footer = document.createElement('div');
@@ -344,7 +501,7 @@ function createPhotoCard(photo) {
   const choices = document.createElement('div');
   choices.className = 'choice-row';
 
-  for (const [choice, label] of [['YES', 'Yes'], ['NO', 'No']]) {
+  for (const [choice, label] of [['YES', 'yesFor'], ['NO', 'noFor']]) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `choice-button choice-${choice.toLowerCase()}`;
@@ -353,8 +510,8 @@ function createPhotoCard(photo) {
     button.dataset.photoId = photo.id;
     button.setAttribute('aria-pressed', String(choice === (isSelected ? 'YES' : 'NO')));
     button.textContent = choice === 'YES' ? '\u{1F44D}\uFE0E' : '\u{1F44E}\uFE0E';
-    button.setAttribute('aria-label', `${label}, ${photo.name}`);
-    button.title = choice === 'YES' ? 'Thumbs up: select this photo' : 'Thumbs down: do not select this photo';
+    button.setAttribute('aria-label', t(label, { name: photo.name }));
+    button.title = choice === 'YES' ? `${t('thumbsUp')}: ${t('markYes')}` : `${t('thumbsDown')}: ${t('markNo')}`;
     choices.append(button);
   }
 
@@ -414,7 +571,7 @@ function queuePreviewLoad(photo, imageElement) {
   previewPromise
     .then((previewUrl) => showPreview(imageElement, previewUrl))
     .catch((error) => {
-      photo.previewError = error.message;
+      photo.previewError = localizeMessage(error.message);
       const card = imageElement.closest('.photo-card');
 
       if (card) {
@@ -484,8 +641,8 @@ async function openPhotoPreview(photoId) {
   activeDialogPhotoId = photoId;
   const photoIndex = photos.findIndex((item) => item.id === photo.id);
   dialogFilename.textContent = photo.name;
-  dialogPosition.textContent = `${photoIndex + 1} of ${photos.length}`;
-  dialogImage.alt = `Preview of ${photo.name}`;
+  dialogPosition.textContent = t('position', { current: photoIndex + 1, total: photos.length });
+  dialogImage.alt = t('previewOf', { name: photo.name });
   dialogImage.removeAttribute('src');
   dialogImage.hidden = true;
   dialogDriveFrame.removeAttribute('src');
@@ -564,7 +721,7 @@ function renderSelection() {
     .filter((photo) => selectedPhotoIds.has(photo.id))
     .sort((first, second) => first.name.localeCompare(second.name, undefined, { numeric: true, sensitivity: 'base' }));
 
-  selectionCount.textContent = `${selectedPhotos.length} ${selectedPhotos.length === 1 ? 'photo' : 'photos'}`;
+  selectionCount.textContent = t(selectedPhotos.length === 1 ? 'photo' : 'photos', { n: selectedPhotos.length });
   selectionEmpty.hidden = selectedPhotos.length > 0;
   selectedPhotoList.replaceChildren();
 
@@ -576,7 +733,7 @@ function renderSelection() {
     removeButton.type = 'button';
     removeButton.className = 'remove-choice-button';
     removeButton.dataset.removePhoto = photo.id;
-    removeButton.textContent = 'Remove';
+    removeButton.textContent = t('remove');
     item.append(name, removeButton);
     selectedPhotoList.append(item);
   }
@@ -584,7 +741,20 @@ function renderSelection() {
   const hasSelection = selectedPhotos.length > 0;
   copyListButton.disabled = !hasSelection;
   whatsappButton.disabled = !hasSelection;
-  photoCountLabel.textContent = `${photos.length} ${photos.length === 1 ? 'photo' : 'photos'} - ${selectedPhotos.length} selected`;
+  photoCountLabel.textContent = t('countSummary', { total: photos.length, photoWord: t(photos.length === 1 ? 'photo' : 'photos', { n: photos.length }), selected: selectedPhotos.length });
+}
+
+function collapseConnectPanel() {
+  setConnectPanelExpanded(false);
+}
+
+function setConnectPanelExpanded(isExpanded) {
+  connectPanel.classList.toggle('is-collapsed', !isExpanded);
+  changeSourceButton.setAttribute('aria-expanded', String(isExpanded));
+  changeSourceButton.setAttribute(
+    'aria-label',
+    isExpanded ? t('collapseSource') : t('expandSource'),
+  );
 }
 
 function buildSelectionMessage() {
@@ -594,8 +764,8 @@ function buildSelectionMessage() {
     .map((photo) => photo.name);
 
   return [
-    `Selected photos for editing (${selectedNames.length})`,
-    `Gallery: ${currentFolderName}`,
+    t('selectedPhotos', { n: selectedNames.length }),
+    `${t('gallery')}: ${currentFolderName}`,
     '',
     ...selectedNames,
   ].join('\n');
@@ -625,11 +795,11 @@ function setConnectionBusy(isBusy) {
   connectButton.disabled = isBusy;
   reconnectButton.disabled = isBusy;
   localPhotoButton.disabled = isBusy;
-  connectButton.textContent = isBusy ? 'Loading...' : 'Load public folder';
+  connectButton.textContent = isBusy ? t('loading') : t('loadFolder');
 }
 
 function setConnectionStatus(message, kind = '') {
-  connectionStatus.textContent = message;
+  connectionStatus.textContent = localizeMessage(message);
   connectionStatus.dataset.kind = kind;
 }
 

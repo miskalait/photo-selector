@@ -15,7 +15,7 @@
   --color-primary-hover: #164b36;
   --color-yes: #a5ebb8;
   --color-yes-text: #1e6046;
-  --color-no: #cfcfcf;
+  --color-no: #ebebeb;
   --color-focus: #ad8ce0;
   --color-shadow: rgba(0, 0, 0, 0.14);
   --color-backdrop: rgba(13, 25, 15, 0.78);
@@ -64,9 +64,85 @@ button:disabled {
 }
 
 .page-header {
+  position: relative;
   margin: 0 auto 28px;
   color: var(--color-text-on-page);
   text-align: center;
+}
+
+.language-control {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 5;
+}
+
+.language-toggle {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--color-text-on-page);
+  font: inherit;
+  font-size: 13px;
+}
+
+.language-toggle img,
+.language-option img {
+  display: block;
+  width: 24px;
+  height: 18px;
+  object-fit: cover;
+}
+
+.language-chevron {
+  width: 7px;
+  height: 7px;
+  margin: -4px 2px 0 3px;
+  transform: rotate(45deg);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+}
+
+.language-toggle[aria-expanded="true"] .language-chevron {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+.language-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  display: grid;
+  min-width: 172px;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-card-strong);
+  box-shadow: 0 8px 22px var(--color-shadow);
+  text-align: left;
+}
+
+.language-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+
+.language-option:hover,
+.language-option[aria-pressed="true"] {
+  background: var(--color-card);
 }
 
 .eyebrow,
@@ -110,9 +186,52 @@ h1 {
 }
 
 .connect-panel {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 25px 28px 19px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 15px 23px 11px;
+}
+
+.connect-panel.is-collapsed #connect-panel-content {
+  display: none;
+}
+
+.connect-panel-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.connect-panel-toggle-row .step-label {
+  margin: 0;
+}
+
+.connect-panel-toggle {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-card-strong);
+  color: var(--color-text);
+}
+
+.accordion-chevron {
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  transform: rotate(45deg);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transition: transform 160ms ease;
+}
+
+.connect-panel-toggle[aria-expanded='true'] .accordion-chevron {
+  margin-top: 4px;
+  transform: rotate(225deg);
 }
 
 .section-heading,
@@ -134,6 +253,10 @@ h1 {
   letter-spacing: -0.035em;
 }
 
+.section-heading h2 {
+  margin-bottom: 12px;
+}
+
 .dialog-header h2[data-loading='true']::after {
   display: inline-block;
   margin-left: 8px;
@@ -146,12 +269,6 @@ h1 {
 
 .step-label {
   color: var(--color-primary);
-}
-
-.step-number {
-  color: #8b9387;
-  font-size: 13px;
-  font-weight: 700;
 }
 
 .panel-copy {
@@ -276,18 +393,26 @@ h1 {
   color: var(--color-text-on-page);
 }
 
+.gallery-title-row > div {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .gallery-title-row .step-label {
   color: #c4d6c3;
 }
 
 .folder-name {
-  max-width: 640px;
-  margin: 5px 0 0;
+  max-width: 100%;
   overflow: hidden;
+  margin: 5px 0 0;
   color: #d0d9ce;
   font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .text-button {
@@ -639,9 +764,17 @@ order: 2;
 }
 
 @media (max-width: 640px) {
+  .language-control {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+  }
+
   .page-shell {
     width: min(100% - 24px, 1120px);
     padding-top: 34px;
+    padding-bottom: 80px;
   }
 
   .connect-panel,
