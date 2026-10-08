@@ -118,11 +118,17 @@
             </div>
             <p id="selection-count" class="selection-count">0 photos</p>
           </div>
+          <p id="selection-save-note" class="selection-save-note" data-i18n="selectionSaveNote">
+            Picks save automatically in this browser for this gallery.
+          </p>
           <p id="selection-empty" class="selection-empty">
             <span data-i18n="emptySelection">Photos marked with a thumbs up appear here. You can change your choices before sharing.</span>
           </p>
           <ul id="selected-photo-list" class="selected-photo-list" aria-live="polite"></ul>
           <div class="share-actions">
+            <button id="clear-selection-button" class="secondary-button" type="button" disabled>
+              <span data-i18n="clearSelection">Clear picks</span>
+            </button>
             <button id="copy-list-button" class="secondary-button" type="button" disabled>
               <span data-i18n="copyList">Copy filename list</span>
             </button>
@@ -160,5 +166,8 @@
         </div>
       </dialog>
     </main>
+    <footer class="site-footer">
+      <a href="privacy.html" data-i18n="privacyLink">Privacy notice</a>
+    </footer>
   </body>
 </html>

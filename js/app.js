@@ -19,6 +19,8 @@ const photoGrid = document.querySelector('#photo-grid');
 const selectionCount = document.querySelector('#selection-count');
 const selectionEmpty = document.querySelector('#selection-empty');
 const selectedPhotoList = document.querySelector('#selected-photo-list');
+const clearSelectionButton = document.querySelector('#clear-selection-button');
+const selectionSaveNote = document.querySelector('#selection-save-note');
 const copyListButton = document.querySelector('#copy-list-button');
 const whatsappButton = document.querySelector('#whatsapp-button');
 const shareStatus = document.querySelector('#share-status');
@@ -40,7 +42,7 @@ const currentLanguageLabel = document.querySelector('#current-language-label');
 
 const translations = {
   en: {
-    pageTitle: 'Photo Selection Gallery', pageHeading: 'Choose your photos',
+    pageTitle: 'Photo Selection Gallery', pageHeading: 'Choose your photos', privacyLink: 'Privacy notice',
     languageLabel: 'Language', english: 'English', indonesian: 'Bahasa Indonesia', intro: 'Review the photo previews and mark the photos you would like edited.',
     loadPhotos: 'LOAD PHOTOS', collapseSource: 'Collapse photo source options', expandSource: 'Expand photo source options',
     connectHeading: 'Load photos from Google Drive', driveInstructions: 'Paste a Google Drive folder link. The folder must be shared as Anyone with the link - Viewer so the gallery can list and show its photo previews.',
@@ -49,8 +51,9 @@ const translations = {
     orLocal: 'OR SELECT FROM THIS DEVICE', localInstructions: 'Choose local photo previews to try the selector. They stay in your browser and are not uploaded.', chooseLocal: 'Choose local photos',
     yourGallery: 'YOUR GALLERY', refreshPhotos: 'Refresh photos', loadingPhotos: 'Loading photos…', filterPhotos: 'Filter photos',
     all: 'All', yes: 'Yes', no: 'No', drivePhotos: 'Photos in the shared Drive folder', yourPicks: 'YOUR PICKS', selectedForEditing: 'Selected for editing',
+    selectionSaveNote: 'Picks save automatically in this browser for each gallery. For local photos, select the same files again to restore them.', selectionSaveError: 'Could not save picks in this browser. Check browser storage settings.', clearSelection: 'Clear picks',
     emptySelection: 'Photos marked with a thumbs up appear here. You can change your choices before sharing.', copyList: 'Copy filename list', sendWhatsApp: 'Send list to WhatsApp',
-    shareNotice: 'Your choices stay in this browser until you copy or send the list.', closePreview: 'Close preview', previousPhoto: 'Previous photo', nextPhoto: 'Next photo',
+    shareNotice: 'Your picks are saved in this browser. Sharing sends only the filenames you selected.', closePreview: 'Close preview', previousPhoto: 'Previous photo', nextPhoto: 'Next photo',
     drivePreview: 'Full photo preview in Google Drive', photoSelection: 'Photo selection', markNo: 'Mark as not selected', markYes: 'Select this photo', thumbsDown: 'Thumbs down', thumbsUp: 'Thumbs up',
     photo: '{n} photo', photos: '{n} photos', countSummary: '{total} {photoWord} - {selected} selected', selectedPhotos: 'Selected photos for editing ({n})', gallery: 'Gallery',
     noSelected: 'No photos selected yet.', noFiltered: 'No photos to show in this filter.', previewBrowse: 'Preview loads as you browse', previewError: 'Could not load this preview. Check that the JPEG is public.',
@@ -68,7 +71,7 @@ const translations = {
     headingLocal: 'Local test photos',
   },
   id: {
-    pageTitle: 'Galeri Pilihan Foto', pageHeading: 'Pilih foto Anda',
+    pageTitle: 'Galeri Pilihan Foto', pageHeading: 'Pilih foto Anda', privacyLink: 'Pemberitahuan privasi',
     languageLabel: 'Bahasa', english: 'Inggris', indonesian: 'Bahasa Indonesia', intro: 'Tinjau pratinjau foto, lalu tandai foto yang ingin Anda minta untuk diedit.',
     loadPhotos: 'MUAT FOTO', collapseSource: 'Tutup pilihan sumber foto', expandSource: 'Buka pilihan sumber foto',
     connectHeading: 'Muat foto dari Google Drive', driveInstructions: 'Tempel tautan folder Google Drive. Folder harus dibagikan dengan akses Siapa saja yang memiliki link - Pelihat agar galeri dapat menampilkan pratinjau foto.',
@@ -77,8 +80,9 @@ const translations = {
     orLocal: 'ATAU PILIH DARI PERANGKAT INI', localInstructions: 'Pilih foto dari perangkat untuk mencoba aplikasi. Foto tetap di browser dan tidak diunggah.', chooseLocal: 'Pilih foto dari perangkat',
     yourGallery: 'GALERI ANDA', refreshPhotos: 'Muat ulang foto', loadingPhotos: 'Memuat foto…', filterPhotos: 'Filter foto',
     all: 'Semua', yes: 'Ya', no: 'Tidak', drivePhotos: 'Foto dalam folder Drive bersama', yourPicks: 'PILIHAN ANDA', selectedForEditing: 'Dipilih untuk diedit',
+    selectionSaveNote: 'Pilihan tersimpan otomatis di browser ini untuk setiap galeri. Untuk foto lokal, pilih kembali file yang sama untuk memulihkannya.', selectionSaveError: 'Pilihan tidak dapat disimpan di browser ini. Periksa pengaturan penyimpanan browser.', clearSelection: 'Hapus pilihan',
     emptySelection: 'Foto yang diberi tanda suka akan muncul di sini. Anda masih bisa mengubah pilihan sebelum membagikannya.', copyList: 'Salin daftar nama file', sendWhatsApp: 'Kirim daftar ke WhatsApp',
-    shareNotice: 'Pilihan Anda tersimpan di browser ini sampai Anda menyalin atau mengirim daftarnya.', closePreview: 'Tutup pratinjau', previousPhoto: 'Foto sebelumnya', nextPhoto: 'Foto berikutnya',
+    shareNotice: 'Pilihan Anda tersimpan di browser ini. Saat dibagikan, hanya nama file yang Anda pilih yang dikirim.', closePreview: 'Tutup pratinjau', previousPhoto: 'Foto sebelumnya', nextPhoto: 'Foto berikutnya',
     drivePreview: 'Pratinjau foto penuh di Google Drive', photoSelection: 'Pilihan foto', markNo: 'Tandai tidak dipilih', markYes: 'Pilih foto ini', thumbsDown: 'Jempol ke bawah', thumbsUp: 'Jempol ke atas',
     photo: '{n} foto', photos: '{n} foto', countSummary: '{total} foto - {selected} dipilih', selectedPhotos: 'Foto yang dipilih untuk diedit ({n})', gallery: 'Galeri',
     noSelected: 'Belum ada foto yang dipilih.', noFiltered: 'Tidak ada foto dalam filter ini.', previewBrowse: 'Pratinjau dimuat saat Anda menelusuri foto', previewError: 'Pratinjau tidak dapat dimuat. Pastikan file JPEG dapat diakses publik.',
@@ -273,6 +277,18 @@ whatsappButton.addEventListener('click', () => {
   setShareStatus(t('whatsappOpened'), 'success');
 });
 
+clearSelectionButton.addEventListener('click', () => {
+  selectedPhotoIds.clear();
+  saveSelection();
+  renderGallery();
+  renderSelection();
+
+  if (photoDialog.open && activeDialogPhotoId) {
+    dialogYesButton.setAttribute('aria-pressed', 'false');
+    dialogNoButton.setAttribute('aria-pressed', 'true');
+  }
+});
+
 closeDialogButton.addEventListener('click', () => photoDialog.close());
 dialogYesButton.addEventListener('click', () => {
   setPhotoChoice(activeDialogPhotoId, true);
@@ -325,19 +341,13 @@ async function connectFolder({ reconnect = false } = {}) {
     const folderData = await listJpegFilesInFolder(folderReference);
     const folderId = folderReference.id;
 
-    if (folderId !== currentFolderId) {
-      selectedPhotoIds.clear();
-    }
-
     releasePreviewUrls();
     pendingPhotoLoads.clear();
     currentFolderId = folderId;
     currentFolderResourceKey = folderReference.resourceKey ?? '';
     currentFolderName = folderData.folder.name;
     photos = folderData.files.map((file) => ({ ...file, previewError: '' }));
-    selectedPhotoIds = new Set(
-      [...selectedPhotoIds].filter((photoId) => photos.some((photo) => photo.id === photoId)),
-    );
+    selectedPhotoIds = restoreSelection(selectionStorageKey('drive', folderId), photos);
     folderNameLabel.textContent = currentFolderName;
     gallerySection.hidden = false;
     reconnectButton.hidden = false;
@@ -383,7 +393,6 @@ function loadLocalPhotos(fileList) {
   pendingPhotoLoads.clear();
   currentFolderId = '';
   currentFolderName = t('headingLocal');
-  selectedPhotoIds.clear();
   photos = localFiles.map((file, index) => ({
     id: `local-${index}-${file.name}-${file.size}-${file.lastModified}`,
     name: file.name,
@@ -392,6 +401,7 @@ function loadLocalPhotos(fileList) {
     previewUrl: '',
     previewError: '',
   }));
+  selectedPhotoIds = restoreSelection(selectionStorageKey('local'), photos);
   folderNameLabel.textContent = currentFolderName;
   gallerySection.hidden = false;
   reconnectButton.hidden = true;
@@ -707,6 +717,7 @@ function setPhotoChoice(photoId, isSelected) {
     selectedPhotoIds.delete(photoId);
   }
 
+  saveSelection();
   renderGallery();
   renderSelection();
 
@@ -739,9 +750,77 @@ function renderSelection() {
   }
 
   const hasSelection = selectedPhotos.length > 0;
+  clearSelectionButton.disabled = !hasSelection;
   copyListButton.disabled = !hasSelection;
   whatsappButton.disabled = !hasSelection;
   photoCountLabel.textContent = t('countSummary', { total: photos.length, photoWord: t(photos.length === 1 ? 'photo' : 'photos', { n: photos.length }), selected: selectedPhotos.length });
+}
+
+function selectionIdentity(photo) {
+  if (photo.localFile) {
+    return `local:${photo.localFile.name}\u001f${photo.localFile.size}\u001f${photo.localFile.lastModified}`;
+  }
+
+  return `drive:${photo.id}`;
+}
+
+function selectionStorageKey(source, folderId = '') {
+  if (source === 'drive') {
+    return `photo-picker:selection:drive:${folderId}`;
+  }
+
+  const gallerySignature = photos
+    .map(selectionIdentity)
+    .sort()
+    .join('\u001e');
+  let firstHash = 2166136261;
+  let secondHash = 2166136261;
+
+  for (let index = 0; index < gallerySignature.length; index += 1) {
+    const character = gallerySignature.charCodeAt(index);
+    firstHash = Math.imul(firstHash ^ character, 16777619);
+    secondHash = Math.imul(secondHash ^ (character + index), 16777619);
+  }
+
+  const signature = `${(firstHash >>> 0).toString(16)}${(secondHash >>> 0).toString(16)}`;
+  return `photo-picker:selection:local:${signature}`;
+}
+
+function restoreSelection(storageKey, galleryPhotos) {
+  try {
+    const savedIdentities = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+    if (!Array.isArray(savedIdentities)) return new Set();
+    const savedSet = new Set(savedIdentities.filter((identity) => typeof identity === 'string'));
+
+    return new Set(
+      galleryPhotos
+        .filter((photo) => savedSet.has(selectionIdentity(photo)))
+        .map((photo) => photo.id),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+function saveSelection() {
+  if (!photos.length) return;
+
+  try {
+    const storageKey = selectionStorageKey(currentFolderId ? 'drive' : 'local', currentFolderId);
+    const savedIdentities = photos
+      .filter((photo) => selectedPhotoIds.has(photo.id))
+      .map(selectionIdentity);
+
+    if (savedIdentities.length) {
+      localStorage.setItem(storageKey, JSON.stringify(savedIdentities));
+    } else {
+      localStorage.removeItem(storageKey);
+    }
+
+    selectionSaveNote.textContent = t('selectionSaveNote');
+  } catch {
+    selectionSaveNote.textContent = t('selectionSaveError');
+  }
 }
 
 function collapseConnectPanel() {
