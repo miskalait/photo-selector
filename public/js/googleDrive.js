@@ -135,10 +135,17 @@ async function driveApiRequest(endpoint, parameters) {
     }
 
     if (response.status === 403 || response.status === 404) {
-      throw new Error('Google cannot access this folder. Set General access to Anyone with the link - Viewer and try again.');
+      const resourceKeyHint = folderResourceKey
+        ? ''
+        : ' If the link includes a resourcekey parameter, paste the complete link.';
+      throw new Error(`We couldn't access this folder. Ask the photographer to check that the link is correct and the folder is shared with Anyone with the link as Viewer.${resourceKeyHint}`);
     }
 
-    throw new Error(detail || `Google Drive request failed (${response.status}).`);
+    if (response.status === 429 || response.status >= 500) {
+      throw new Error('Google Drive is temporarily unavailable. Please wait a moment and try again.');
+    }
+
+    throw new Error('We couldn\'t load this folder. Check the link and try again. Contact the photographer if the problem continues.');
   }
 
   return response.json();
