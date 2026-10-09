@@ -8,26 +8,35 @@
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="js/app.js"></script>
   </head>
-  <body>
+  <body class="pin-locked">
+    <section id="pin-gate" class="pin-gate" aria-labelledby="pin-gate-title">
+      <div class="language-control">
+        <button id="language-toggle" class="language-toggle" type="button" data-i18n-attr="aria-label:languageLabel,title:languageLabel" aria-label="Language" title="Language" aria-expanded="false" aria-haspopup="true" aria-controls="language-menu">
+          <img id="current-language-flag" src="svg/uk.svg" alt="" aria-hidden="true" />
+          <span id="current-language-label">English</span>
+          <span class="language-chevron" aria-hidden="true"></span>
+        </button>
+        <div id="language-menu" class="language-menu" role="group" data-i18n-attr="aria-label:languageLabel" aria-label="Language" hidden>
+          <button class="language-option" type="button" data-language="en" aria-pressed="true">
+            <img src="svg/uk.svg" alt="" aria-hidden="true" />
+            <span data-i18n="english">English</span>
+          </button>
+          <button class="language-option" type="button" data-language="id" aria-pressed="false">
+            <img src="svg/indonesia.svg" alt="" aria-hidden="true" />
+            <span data-i18n="indonesian">Bahasa Indonesia</span>
+          </button>
+        </div>
+      </div>
+      <form id="pin-gate-form" class="pin-gate-card" autocomplete="off">
+        <p class="pin-gate-brand">AUREV CREATIVE</p>
+        <h1 id="pin-gate-title" data-i18n="accessTitle">Enter access PIN</h1>
+        <input id="pin-gate-input" name="access-pin" type="password" inputmode="numeric" autocomplete="current-password" data-i18n-attr="aria-label:accessLabel" aria-label="Access PIN" required />
+        <p id="pin-gate-error" class="pin-gate-error" role="alert" aria-live="polite" hidden></p>
+        <button class="primary-button" type="submit" data-i18n="accessButton">Unlock</button>
+      </form>
+    </section>
     <main class="page-shell">
       <header class="page-header">
-        <div class="language-control">
-          <button id="language-toggle" class="language-toggle" type="button" data-i18n-attr="aria-label:languageLabel,title:languageLabel" aria-label="Language" title="Language" aria-expanded="false" aria-haspopup="true" aria-controls="language-menu">
-            <img id="current-language-flag" src="svg/uk.svg" alt="" aria-hidden="true" />
-            <span id="current-language-label">English</span>
-            <span class="language-chevron" aria-hidden="true"></span>
-          </button>
-          <div id="language-menu" class="language-menu" role="group" data-i18n-attr="aria-label:languageLabel" aria-label="Language" hidden>
-            <button class="language-option" type="button" data-language="en" aria-pressed="true">
-              <img src="svg/uk.svg" alt="" aria-hidden="true" />
-              <span data-i18n="english">English</span>
-            </button>
-            <button class="language-option" type="button" data-language="id" aria-pressed="false">
-              <img src="svg/indonesia.svg" alt="" aria-hidden="true" />
-              <span data-i18n="indonesian">Bahasa Indonesia</span>
-            </button>
-          </div>
-        </div>
         <h1 data-i18n="pageHeading">Choose your photos</h1>
         <p class="intro" data-i18n="intro">
           Review the photo previews and mark the photos you would like edited.

@@ -2,6 +2,14 @@ import {
   getFolderIdFromLink,
   listJpegFilesInFolder,
 } from './googleDrive.js';
+import { ACCESS_PIN, ACCESS_PIN_VERSION } from './config.js';
+
+const pinGate = document.querySelector('#pin-gate');
+const pinGateForm = document.querySelector('#pin-gate-form');
+const pinGateInput = document.querySelector('#pin-gate-input');
+const pinGateError = document.querySelector('#pin-gate-error');
+const languageControl = document.querySelector('.language-control');
+const pageHeader = document.querySelector('.page-header');
 
 const folderForm = document.querySelector('#folder-form');
 const folderLinkInput = document.querySelector('#folder-link');
@@ -50,6 +58,8 @@ const thumbDownIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="non
 
 const translations = {
   en: {
+    accessTitle: 'Enter access PIN', accessLabel: 'Access PIN', accessButton: 'Unlock',
+    accessIncorrect: 'That PIN is incorrect. Try again.', accessNotConfigured: 'The owner needs to set ACCESS_PIN in js/config.js before using the site.',
     pageTitle: 'AUREV CREATIVE', pageHeading: 'Choose your photos', privacyLink: 'Privacy notice',
     languageLabel: 'Language', english: 'English', indonesian: 'Bahasa Indonesia', intro: 'Review the photo previews and mark the photos you would like edited.',
     loadPhotos: 'LOAD PHOTOS', collapseSource: 'Hide options', expandSource: 'Change folder',
@@ -80,6 +90,8 @@ const translations = {
     pick: 'Pick', picked: 'Picked', noPick: 'No pick', showPicked: 'Show picked photos', toggleSelection: 'Show or hide picks',
   },
   id: {
+    accessTitle: 'Masukkan PIN akses', accessLabel: 'PIN akses', accessButton: 'Buka',
+    accessIncorrect: 'PIN salah. Silakan coba lagi.', accessNotConfigured: 'Pemilik harus mengatur ACCESS_PIN di js/config.js sebelum situs digunakan.',
     pageTitle: 'AUREV CREATIVE', pageHeading: 'Pilih foto Anda', privacyLink: 'Pemberitahuan privasi',
     languageLabel: 'Bahasa', english: 'Inggris', indonesian: 'Bahasa Indonesia', intro: 'Tinjau pratinjau foto, lalu tandai foto yang ingin Anda minta untuk diedit.',
     loadPhotos: 'MUAT FOTO', collapseSource: 'Tutup opsi', expandSource: 'Ganti folder',
@@ -148,6 +160,51 @@ function setLanguage(language) {
   }
 }
 
+function setupPinGate() {
+  const sessionKey = `photo-picker-unlocked-v${ACCESS_PIN_VERSION}`;
+  const showGallery = () => {
+    pinGate.hidden = true;
+    document.body.classList.remove('pin-locked');
+    pageHeader.prepend(languageControl);
+  };
+  let alreadyUnlocked = false;
+  try {
+    alreadyUnlocked = sessionStorage.getItem(sessionKey) === 'true';
+  } catch {
+    // Unlock still works when browser storage is disabled; it just won't persist.
+  }
+  if (alreadyUnlocked) {
+    showGallery();
+  } else {
+    pinGateInput.focus();
+  }
+
+  pinGateForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!ACCESS_PIN || ACCESS_PIN === 'CHANGE_ME') {
+      pinGateError.textContent = t('accessNotConfigured');
+      pinGateError.hidden = false;
+      return;
+    }
+    if (pinGateInput.value !== ACCESS_PIN) {
+      pinGateError.textContent = t('accessIncorrect');
+      pinGateError.hidden = false;
+      pinGateInput.select();
+      return;
+    }
+    try {
+      sessionStorage.setItem(sessionKey, 'true');
+    } catch {
+      // Current page can still be unlocked for this visit.
+    }
+    pinGateError.hidden = true;
+    showGallery();
+  });
+  pinGateInput.addEventListener('input', () => {
+    pinGateError.hidden = true;
+  });
+}
+
 function localizeMessage(message) {
   const exact = {
     'Paste a valid Google Drive folder link.': 'invalidLink',
@@ -205,6 +262,7 @@ let imageObserver = null;
 const pendingPhotoLoads = new Map();
 
 setLanguage(currentLanguage);
+setupPinGate();
 
 folderForm.addEventListener('submit', async (event) => {
   event.preventDefault();

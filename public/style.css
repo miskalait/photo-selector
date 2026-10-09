@@ -55,6 +55,84 @@ body {
   line-height: 1.5;
 }
 
+.pin-gate {
+  display: none;
+}
+
+body.pin-locked > .pin-gate {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--color-page);
+}
+
+body.pin-locked > .page-shell,
+body.pin-locked > .site-footer {
+  display: none;
+}
+
+.pin-gate .language-control {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  margin: 0;
+}
+
+.pin-gate-card {
+  display: grid;
+  width: min(100%, 400px);
+  gap: 12px;
+  padding: clamp(24px, 6vw, 40px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: 0 10px 28px var(--color-shadow);
+}
+
+.pin-gate-brand {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.pin-gate-card h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+}
+
+.pin-gate-card label {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pin-gate-card input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  background: var(--color-page);
+  color: var(--color-text);
+  letter-spacing: 0.2em;
+}
+
+.pin-gate-card .primary-button {
+  min-height: 48px;
+}
+
+.pin-gate-error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 14px;
+}
+
 button,
 input {
   font: inherit;
