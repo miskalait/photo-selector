@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Choose the photos you want edited from a Google Drive gallery." />
+    <title data-i18n="pageTitle">Photo Selection Gallery</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-header">
+        <div class="language-control">
+          <button id="language-toggle" class="language-toggle" type="button" data-i18n-attr="aria-label:languageLabel,title:languageLabel" aria-label="Language" title="Language" aria-expanded="false" aria-haspopup="true" aria-controls="language-menu">
+            <img id="current-language-flag" src="svg/uk.svg" alt="" aria-hidden="true" />
+            <span id="current-language-label">English</span>
+            <span class="language-chevron" aria-hidden="true"></span>
+          </button>
+          <div id="language-menu" class="language-menu" role="group" data-i18n-attr="aria-label:languageLabel" aria-label="Language" hidden>
+            <button class="language-option" type="button" data-language="en" aria-pressed="true">
+              <img src="svg/uk.svg" alt="" aria-hidden="true" />
+              <span data-i18n="english">English</span>
+            </button>
+            <button class="language-option" type="button" data-language="id" aria-pressed="false">
+              <img src="svg/indonesia.svg" alt="" aria-hidden="true" />
+              <span data-i18n="indonesian">Bahasa Indonesia</span>
+            </button>
+          </div>
+        </div>
+        <h1 data-i18n="pageHeading">Choose your photos</h1>
+        <p class="intro" data-i18n="intro">
+          Review the photo previews and mark the photos you would like edited.
+        </p>
+      </header>
+
+      <section id="connect-panel" class="connect-panel" data-i18n-attr="aria-label:connectHeading" aria-label="Load photos from Google Drive">
+        <div class="connect-panel-toggle-row">
+          <h2 id="connect-heading" class="connect-title" data-i18n="connectHeading">Load photos from Google Drive</h2>
+          <p id="source-summary" class="source-summary" role="status" hidden></p>
+          <button id="change-source-button" class="connect-panel-toggle" type="button" aria-expanded="true" aria-controls="connect-panel-content">
+            <span id="change-source-label">Hide options</span>
+            <span class="accordion-chevron" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="connect-panel-content">
+          <p class="panel-copy" data-i18n="driveInstructions">
+            Paste a Google Drive folder link. The folder must be shared as Anyone with the link -
+            Viewer so the gallery can list and show its photo previews.
+          </p>
+          <form id="folder-form" class="folder-form">
+            <label for="folder-link" data-i18n="folderLinkLabel">Google Drive folder link</label>
+            <div class="folder-input-row">
+              <input
+                id="folder-link"
+                name="folder-link"
+                type="url"
+                inputmode="url"
+                placeholder="https://drive.google.com/drive/folders/..."
+                autocomplete="url"
+                required
+              />
+              <button id="connect-button" class="primary-button" type="submit" data-i18n="loadFolder">
+                Load folder
+              </button>
+            </div>
+          </form>
+          <p id="connection-status" class="status-message" role="status" aria-live="polite" data-i18n="privacyNotice">
+            Only use a folder intended to be public to anyone with its link. The app does not
+            upload or store photos or selections.
+          </p>
+
+          <div class="section-divider"><span data-i18n="orLocal">OR SELECT FROM THIS DEVICE</span></div>
+          <p class="panel-copy" data-i18n="localInstructions">
+            Choose local photo previews to try the selector. They stay in your browser and are not uploaded.
+          </p>
+          <input
+            id="local-photo-input"
+            class="visually-hidden"
+            type="file"
+            accept="image/jpeg,.jpg,.jpeg"
+            multiple
+          />
+          <button id="local-photo-button" class="secondary-button" type="button">
+            <span data-i18n="chooseLocal">Choose local photos</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="gallery-section" class="gallery-section" aria-labelledby="folder-name" hidden>
+        <div class="gallery-title-row">
+          <h2 id="folder-name" class="folder-name">Shared photo folder</h2>
+          <button id="reconnect-button" class="text-button" type="button">
+            <span data-i18n="refreshPhotos">Refresh photos</span>
+          </button>
+        </div>
+
+        <div class="gallery-toolbar">
+          <p id="photo-count" class="photo-count" data-i18n="loadingPhotos">Loading photos…</p>
+          <div class="filter-buttons" role="group" data-i18n-attr="aria-label:filterPhotos" aria-label="Filter photos">
+            <button class="filter-button is-active" type="button" data-filter="ALL" aria-pressed="true">
+              <span data-i18n="all">All</span> <span class="filter-count" data-filter-count="ALL"></span>
+            </button>
+            <button class="filter-button" type="button" data-filter="YES" aria-pressed="false">
+              <span data-i18n="yes">Yes</span> <span class="filter-count" data-filter-count="YES"></span>
+            </button>
+            <button class="filter-button" type="button" data-filter="NO" aria-pressed="false">
+              <span data-i18n="no">No</span> <span class="filter-count" data-filter-count="NO"></span>
+            </button>
+          </div>
+        </div>
+
+        <div id="photo-grid" class="photo-grid" role="list" data-i18n-attr="aria-label:drivePhotos" aria-label="Photos in the shared Drive folder"></div>
+
+        <div id="selection-panel" class="selection-panel is-folded" role="region" aria-labelledby="selection-heading">
+          <div class="selection-main">
+            <div class="selection-summary">
+              <h2 id="selection-heading" data-i18n="selectedForEditing">Selected for editing</h2>
+              <p id="selection-count" class="selection-count">0 photos</p>
+              <button id="selection-toggle" class="selection-toggle" type="button" data-i18n-attr="aria-label:toggleSelection" aria-label="Show or hide picks" aria-expanded="false">
+                <span class="accordion-chevron" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="share-actions">
+              <button id="clear-selection-button" class="secondary-button" type="button" disabled>
+                <span data-i18n="clearSelection">Clear picks</span>
+              </button>
+              <button id="copy-list-button" class="secondary-button" type="button" disabled>
+                <span data-i18n="copyList">Copy filename list</span>
+              </button>
+              <button id="whatsapp-button" class="primary-button" type="button" disabled>
+                <span data-i18n="sendWhatsApp">Send list to WhatsApp</span>
+              </button>
+            </div>
+          </div>
+          <p id="selection-empty" class="selection-empty">
+            <span data-i18n="emptySelection">Tap Pick on a photo to add it here. You can change your choices before sharing.</span>
+          </p>
+          <p id="share-status" class="status-message" role="status" aria-live="polite" data-i18n="shareNotice">
+            Your choices stay in this browser until you copy or send the list.
+          </p>
+          <details id="selection-details" class="selection-details" hidden>
+            <summary data-i18n="showPicked">Show picked photos</summary>
+            <p id="selection-save-note" class="selection-save-note" data-i18n="selectionSaveNote">
+              Picks save automatically in this browser for this gallery.
+            </p>
+            <ul id="selected-photo-list" class="selected-photo-list" aria-live="polite"></ul>
+          </details>
+        </div>
+      </section>
+
+      <dialog id="photo-dialog" class="photo-dialog" aria-labelledby="dialog-filename">
+        <div class="dialog-header">
+          <div>
+            <h2 id="dialog-filename">Photo preview</h2>
+            <p id="dialog-position" class="dialog-position"></p>
+          </div>
+          <button id="close-dialog-button" class="icon-button" type="button" data-i18n-attr="aria-label:closePreview" aria-label="Close preview">
+            <img src="svg/close-x.svg" alt="" aria-hidden="true" />
+          </button>
+        </div>
+        <div class="dialog-image-wrap">
+          <button id="dialog-previous-button" class="dialog-nav-button dialog-nav-previous" type="button" data-i18n-attr="aria-label:previousPhoto" aria-label="Previous photo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <img id="dialog-image" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" />
+          <iframe id="dialog-drive-frame" title="Full photo preview in Google Drive" data-i18n-attr="title:drivePreview" allow="fullscreen" allowfullscreen hidden></iframe>
+          <button id="dialog-next-button" class="dialog-nav-button dialog-nav-next" type="button" data-i18n-attr="aria-label:nextPhoto" aria-label="Next photo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="dialog-actions">
+          <div class="dialog-choice-group" role="group" data-i18n-attr="aria-label:photoSelection" aria-label="Photo selection">
+            <button id="dialog-yes-button" class="choice-button choice-yes" type="button" data-i18n-attr="aria-label:markYes" aria-label="Select this photo" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+              <span class="label-off" data-i18n="pick">Pick</span><span class="label-on" data-i18n="picked">Picked</span>
+            </button>
+            <button id="dialog-no-button" class="choice-button choice-no" type="button" data-i18n-attr="aria-label:markNo" aria-label="Mark as not selected" aria-pressed="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+              <span data-i18n="noPick">No pick</span>
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </main>
+    <footer class="site-footer">
+      <a href="privacy.html" data-i18n="privacyLink">Privacy notice</a>
+    </footer>
+  </body>
+</html>

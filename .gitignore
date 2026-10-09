@@ -19,6 +19,17 @@ Desktop.ini
 .tmp/
 tmp/
 
+# Firebase local state and emulator/deployment logs
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*-debug.log
+
+# Firebase service account credentials (never commit downloaded keys)
+*-firebase-adminsdk-*.json
+service-account*.json
+
 # Common generated output
 coverage/
 dist/
