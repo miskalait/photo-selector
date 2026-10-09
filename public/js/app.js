@@ -50,7 +50,7 @@ const thumbDownIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="non
 
 const translations = {
   en: {
-    pageTitle: 'Photo Selection Gallery', pageHeading: 'Choose your photos', privacyLink: 'Privacy notice',
+    pageTitle: 'AUREV CREATIVE', pageHeading: 'Choose your photos', privacyLink: 'Privacy notice',
     languageLabel: 'Language', english: 'English', indonesian: 'Bahasa Indonesia', intro: 'Review the photo previews and mark the photos you would like edited.',
     loadPhotos: 'LOAD PHOTOS', collapseSource: 'Hide options', expandSource: 'Change folder',
     connectHeading: 'Load photos from Google Drive', driveInstructions: 'Paste a Google Drive folder link. The folder must be shared as Anyone with the link - Viewer so the gallery can list and show its photo previews.',
@@ -80,7 +80,7 @@ const translations = {
     pick: 'Pick', picked: 'Picked', noPick: 'No pick', showPicked: 'Show picked photos', toggleSelection: 'Show or hide picks',
   },
   id: {
-    pageTitle: 'Galeri Pilihan Foto', pageHeading: 'Pilih foto Anda', privacyLink: 'Pemberitahuan privasi',
+    pageTitle: 'AUREV CREATIVE', pageHeading: 'Pilih foto Anda', privacyLink: 'Pemberitahuan privasi',
     languageLabel: 'Bahasa', english: 'Inggris', indonesian: 'Bahasa Indonesia', intro: 'Tinjau pratinjau foto, lalu tandai foto yang ingin Anda minta untuk diedit.',
     loadPhotos: 'MUAT FOTO', collapseSource: 'Tutup opsi', expandSource: 'Ganti folder',
     connectHeading: 'Muat foto dari Google Drive', driveInstructions: 'Tempel tautan folder Google Drive. Folder harus dibagikan dengan akses Siapa saja yang memiliki link - Pelihat agar galeri dapat menampilkan pratinjau foto.',
