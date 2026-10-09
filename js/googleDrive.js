@@ -70,7 +70,6 @@ export async function listJpegFilesInFolder(folderReference) {
   return {
     folder,
     files: files
-      .filter((file) => /\.jpe?g$/i.test(file.name))
       .sort((first, second) => naturalOrder.compare(first.name, second.name))
       .map((file) => {
         const driveViewUrl = file.webViewLink || buildDriveViewUrl(file);
