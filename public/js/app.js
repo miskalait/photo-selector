@@ -2,12 +2,22 @@ import {
   getFolderIdFromLink,
   listJpegFilesInFolder,
 } from './googleDrive.js';
-import { ACCESS_PIN, ACCESS_PIN_VERSION } from './config.js';
+import { SHARED_LOGIN_EMAIL, SHARED_LOGIN_USERNAME } from './config.js';
+import {
+  firebaseAuthConfigured,
+  signInToFirebase,
+  signOutFromFirebase,
+  watchFirebaseUser,
+} from './firebaseAuth.js';
 
-const pinGate = document.querySelector('#pin-gate');
-const pinGateForm = document.querySelector('#pin-gate-form');
-const pinGateInput = document.querySelector('#pin-gate-input');
-const pinGateError = document.querySelector('#pin-gate-error');
+const authGate = document.querySelector('#auth-gate');
+const authForm = document.querySelector('#auth-form');
+const loginUsername = document.querySelector('#login-username');
+const loginPassword = document.querySelector('#login-password');
+const passwordVisibilityToggle = document.querySelector('#password-visibility-toggle');
+const loginButton = document.querySelector('#login-button');
+const authStatus = document.querySelector('#auth-status');
+const signOutButton = document.querySelector('#sign-out-button');
 const languageControl = document.querySelector('.language-control');
 const pageHeader = document.querySelector('.page-header');
 
@@ -58,8 +68,13 @@ const thumbDownIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="non
 
 const translations = {
   en: {
-    accessTitle: 'Enter access PIN', accessLabel: 'Access PIN', accessButton: 'Unlock',
-    accessIncorrect: 'That PIN is incorrect. Try again.', accessNotConfigured: 'The owner needs to set ACCESS_PIN in js/config.js before using the site.',
+    loginTitle: 'Sign in to continue', usernameLabel: 'Username or email', passwordLabel: 'Password', loginButton: 'Sign in',
+    showPassword: 'Show password', hidePassword: 'Hide password',
+    loginLoading: 'Signing in...', signOut: 'Sign out', loginIncorrect: 'Incorrect username or password.',
+    loginRateLimited: 'Too many attempts. Wait a little and try again.', loginNetworkError: 'Could not contact Firebase. Check your internet connection and try again.',
+    loginSetupMissing: 'Complete Firebase setup in js/config.js, then create the shared user in Firebase Authentication.',
+    loginUsernameSetup: 'Set SHARED_LOGIN_EMAIL in js/config.js to the email of the shared Firebase user.',
+    loginOnlySharedUser: 'This site only accepts its configured shared account.', loginUnexpected: 'Sign-in failed. Please try again.',
     pageTitle: 'AUREV CREATIVE', pageHeading: 'Choose your photos', privacyLink: 'Privacy notice',
     languageLabel: 'Language', english: 'English', indonesian: 'Bahasa Indonesia', intro: 'Review the photo previews and mark the photos you would like edited.',
     loadPhotos: 'LOAD PHOTOS', collapseSource: 'Hide options', expandSource: 'Change folder',
@@ -90,8 +105,13 @@ const translations = {
     pick: 'Pick', picked: 'Picked', noPick: 'No pick', showPicked: 'Show picked photos', toggleSelection: 'Show or hide picks',
   },
   id: {
-    accessTitle: 'Masukkan PIN akses', accessLabel: 'PIN akses', accessButton: 'Buka',
-    accessIncorrect: 'PIN salah. Silakan coba lagi.', accessNotConfigured: 'Pemilik harus mengatur ACCESS_PIN di js/config.js sebelum situs digunakan.',
+    loginTitle: 'Masuk untuk melanjutkan', usernameLabel: 'Nama pengguna atau email', passwordLabel: 'Kata sandi', loginButton: 'Masuk',
+    showPassword: 'Tampilkan kata sandi', hidePassword: 'Sembunyikan kata sandi',
+    loginLoading: 'Sedang masuk...', signOut: 'Keluar', loginIncorrect: 'Nama pengguna atau kata sandi salah.',
+    loginRateLimited: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.', loginNetworkError: 'Tidak dapat terhubung ke Firebase. Periksa koneksi internet lalu coba lagi.',
+    loginSetupMissing: 'Lengkapi konfigurasi Firebase di js/config.js, lalu buat akun bersama di Firebase Authentication.',
+    loginUsernameSetup: 'Atur SHARED_LOGIN_EMAIL di js/config.js ke email akun Firebase bersama.',
+    loginOnlySharedUser: 'Situs ini hanya menerima akun bersama yang telah dikonfigurasi.', loginUnexpected: 'Gagal masuk. Silakan coba lagi.',
     pageTitle: 'AUREV CREATIVE', pageHeading: 'Pilih foto Anda', privacyLink: 'Pemberitahuan privasi',
     languageLabel: 'Bahasa', english: 'Inggris', indonesian: 'Bahasa Indonesia', intro: 'Tinjau pratinjau foto, lalu tandai foto yang ingin Anda minta untuk diedit.',
     loadPhotos: 'MUAT FOTO', collapseSource: 'Tutup opsi', expandSource: 'Ganti folder',
@@ -148,6 +168,11 @@ function setLanguage(language) {
       element.setAttribute(attribute, t(key));
     }
   });
+  const passwordIsVisible = loginPassword.type === 'text';
+  const passwordToggleLabel = t(passwordIsVisible ? 'hidePassword' : 'showPassword');
+  passwordVisibilityToggle.setAttribute('aria-label', passwordToggleLabel);
+  passwordVisibilityToggle.title = passwordToggleLabel;
+  passwordVisibilityToggle.setAttribute('aria-pressed', String(passwordIsVisible));
   currentLanguageLabel.textContent = t(currentLanguage === 'id' ? 'indonesian' : 'english');
   setConnectPanelExpanded(changeSourceButton.getAttribute('aria-expanded') === 'true');
   if (photos.length) {
@@ -160,48 +185,111 @@ function setLanguage(language) {
   }
 }
 
-function setupPinGate() {
-  const sessionKey = `photo-picker-unlocked-v${ACCESS_PIN_VERSION}`;
-  const showGallery = () => {
-    pinGate.hidden = true;
-    document.body.classList.remove('pin-locked');
+function showAuthStatus(messageKey, kind = 'error') {
+  authStatus.textContent = t(messageKey);
+  authStatus.dataset.kind = kind;
+  authStatus.hidden = false;
+}
+
+function hideAuthStatus() {
+  authStatus.hidden = true;
+  delete authStatus.dataset.kind;
+}
+
+function setSignedIn(user) {
+  const isSharedUser = Boolean(
+    user
+    && SHARED_LOGIN_EMAIL
+    && user.email?.toLowerCase() === SHARED_LOGIN_EMAIL.trim().toLowerCase(),
+  );
+  if (isSharedUser) {
+    authGate.hidden = true;
+    document.body.classList.remove('auth-locked');
     pageHeader.prepend(languageControl);
-  };
-  let alreadyUnlocked = false;
-  try {
-    alreadyUnlocked = sessionStorage.getItem(sessionKey) === 'true';
-  } catch {
-    // Unlock still works when browser storage is disabled; it just won't persist.
-  }
-  if (alreadyUnlocked) {
-    showGallery();
-  } else {
-    pinGateInput.focus();
+    signOutButton.hidden = false;
+    hideAuthStatus();
+    return;
   }
 
-  pinGateForm.addEventListener('submit', (event) => {
+  authGate.hidden = false;
+  document.body.classList.add('auth-locked');
+  authGate.prepend(languageControl);
+  signOutButton.hidden = true;
+  if (user) {
+    showAuthStatus('loginOnlySharedUser');
+    void signOutFromFirebase();
+  }
+}
+
+function resolveLoginEmail(input) {
+  const entered = input.trim();
+  if (!SHARED_LOGIN_EMAIL.trim()) return '';
+  if (entered.toLowerCase() === SHARED_LOGIN_USERNAME.trim().toLowerCase()) {
+    return SHARED_LOGIN_EMAIL.trim();
+  }
+  if (entered.toLowerCase() === SHARED_LOGIN_EMAIL.trim().toLowerCase()) {
+    return SHARED_LOGIN_EMAIL.trim();
+  }
+  return '';
+}
+
+function getLoginErrorKey(error) {
+  if (['auth/invalid-credential', 'auth/invalid-login-credentials', 'auth/user-not-found', 'auth/wrong-password', 'auth/invalid-email'].includes(error.code)) {
+    return 'loginIncorrect';
+  }
+  if (error.code === 'auth/too-many-requests') return 'loginRateLimited';
+  if (error.code === 'auth/network-request-failed') return 'loginNetworkError';
+  return 'loginUnexpected';
+}
+
+function setupFirebaseLogin() {
+  if (!firebaseAuthConfigured) {
+    showAuthStatus('loginSetupMissing');
+  } else {
+    watchFirebaseUser(setSignedIn, () => showAuthStatus('loginNetworkError'));
+  }
+
+  authForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (!ACCESS_PIN || ACCESS_PIN === 'CHANGE_ME') {
-      pinGateError.textContent = t('accessNotConfigured');
-      pinGateError.hidden = false;
+    hideAuthStatus();
+    if (!firebaseAuthConfigured) {
+      showAuthStatus('loginSetupMissing');
       return;
     }
-    if (pinGateInput.value !== ACCESS_PIN) {
-      pinGateError.textContent = t('accessIncorrect');
-      pinGateError.hidden = false;
-      pinGateInput.select();
+    if (!SHARED_LOGIN_EMAIL.trim()) {
+      showAuthStatus('loginUsernameSetup');
       return;
     }
+    const email = resolveLoginEmail(loginUsername.value);
+    if (!email) {
+      showAuthStatus('loginIncorrect');
+      loginPassword.value = '';
+      return;
+    }
+
+    loginButton.disabled = true;
+    loginButton.textContent = t('loginLoading');
     try {
-      sessionStorage.setItem(sessionKey, 'true');
-    } catch {
-      // Current page can still be unlocked for this visit.
+      await signInToFirebase(email, loginPassword.value);
+    } catch (error) {
+      showAuthStatus(getLoginErrorKey(error));
+      loginPassword.value = '';
+      loginPassword.focus();
+    } finally {
+      loginButton.disabled = false;
+      loginButton.textContent = t('loginButton');
     }
-    pinGateError.hidden = true;
-    showGallery();
   });
-  pinGateInput.addEventListener('input', () => {
-    pinGateError.hidden = true;
+
+  signOutButton.addEventListener('click', async () => {
+    signOutButton.disabled = true;
+    try {
+      await signOutFromFirebase();
+    } catch {
+      showAuthStatus('loginUnexpected');
+    } finally {
+      signOutButton.disabled = false;
+    }
   });
 }
 
@@ -240,6 +328,16 @@ for (const option of languageOptions) {
   });
 }
 
+passwordVisibilityToggle.addEventListener('click', () => {
+  const showPassword = loginPassword.type === 'password';
+  loginPassword.type = showPassword ? 'text' : 'password';
+  const label = t(showPassword ? 'hidePassword' : 'showPassword');
+  passwordVisibilityToggle.setAttribute('aria-label', label);
+  passwordVisibilityToggle.title = label;
+  passwordVisibilityToggle.setAttribute('aria-pressed', String(showPassword));
+  loginPassword.focus({ preventScroll: true });
+});
+
 document.addEventListener('click', (event) => {
   if (!event.target.closest('.language-control')) setLanguageMenuOpen(false);
 });
@@ -262,7 +360,7 @@ let imageObserver = null;
 const pendingPhotoLoads = new Map();
 
 setLanguage(currentLanguage);
-setupPinGate();
+setupFirebaseLogin();
 
 folderForm.addEventListener('submit', async (event) => {
   event.preventDefault();

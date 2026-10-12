@@ -2,9 +2,19 @@
 // the Google Drive API. Browser-side API keys are visible to visitors.
 export const GOOGLE_DRIVE_API_KEY = 'AIzaSyB6qA7gnP850ulg7Daq7CW6UoQoZ3Uctto';
 
-// Simple shared access gate. This value is shipped to every visitor, so it is
-// only a convenience barrier and must not protect private photos or data.
-// Replace CHANGE_ME with your chosen PIN before deployment. When changing the
-// PIN later, also increment ACCESS_PIN_VERSION to expire existing tab sessions.
-export const ACCESS_PIN = 'CHANGE_ME';
-export const ACCESS_PIN_VERSION = '1';
+// Public Firebase web app configuration used by the browser SDK.
+export const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyClFCJlWkUESSTE7rmXLwBR0kb0OwlLs48",
+  authDomain: "photopicker-fabeb.firebaseapp.com",
+  projectId: "photopicker-fabeb",
+  storageBucket: "photopicker-fabeb.firebasestorage.app",
+  messagingSenderId: "13051165040",
+  appId: "1:13051165040:web:241618568f5e40adadb7b5",
+  measurementId: "G-BHBQF8QYFX"
+};
+
+
+// Optional convenience: customers can type the shared username instead of email.
+// Set this to the email address of the shared Firebase Auth user. It is public.
+export const SHARED_LOGIN_USERNAME = 'aurevcreative';
+export const SHARED_LOGIN_EMAIL = 'aurevcreative@klien.id';
