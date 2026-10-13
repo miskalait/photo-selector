@@ -2,17 +2,16 @@
 // the Google Drive API. Browser-side API keys are visible to visitors.
 export const GOOGLE_DRIVE_API_KEY = 'AIzaSyB6qA7gnP850ulg7Daq7CW6UoQoZ3Uctto';
 
-// Public Firebase web app configuration used by the browser SDK.
+// Firebase web app configuration. The browser uses this to connect to Firebase.
 export const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyClFCJlWkUESSTE7rmXLwBR0kb0OwlLs48",
-  authDomain: "photopicker-fabeb.firebaseapp.com",
-  projectId: "photopicker-fabeb",
-  storageBucket: "photopicker-fabeb.firebasestorage.app",
-  messagingSenderId: "13051165040",
-  appId: "1:13051165040:web:241618568f5e40adadb7b5",
-  measurementId: "G-BHBQF8QYFX"
+  apiKey: "AIzaSyDmWKvmYohRTjDyx9m5oAAxKOMbhbPzFWY",
+  authDomain: "aurev-creative.firebaseapp.com",
+  projectId: "aurev-creative",
+  storageBucket: "aurev-creative.firebasestorage.app",
+  messagingSenderId: "623447254846",
+  appId: "1:623447254846:web:a3bcb6168f47ea7706ee6f",
+  measurementId: "G-L41M9ZVEP3"
 };
-
 
 // Optional convenience: customers can type the shared username instead of email.
 // Set this to the email address of the shared Firebase Auth user. It is public.
