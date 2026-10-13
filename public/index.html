@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Choose the photos you want edited from a Google Drive gallery." />
     <title data-i18n="pageTitle">AUREV CREATIVE</title>
+    <link rel="icon" type="image/png" href="images/faviconaurev.png" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="js/app.js"></script>
   </head>
@@ -12,16 +13,16 @@
     <section id="auth-gate" class="auth-gate" aria-labelledby="auth-gate-title">
       <div class="language-control">
         <button id="language-toggle" class="language-toggle" type="button" data-i18n-attr="aria-label:languageLabel,title:languageLabel" aria-label="Language" title="Language" aria-expanded="false" aria-haspopup="true" aria-controls="language-menu">
-          <img id="current-language-flag" src="svg/uk.svg" alt="" aria-hidden="true" />
-          <span id="current-language-label">English</span>
+          <img id="current-language-flag" src="svg/indonesia.svg" alt="" aria-hidden="true" />
+          <span id="current-language-label">Bahasa Indonesia</span>
           <span class="language-chevron" aria-hidden="true"></span>
         </button>
         <div id="language-menu" class="language-menu" role="group" data-i18n-attr="aria-label:languageLabel" aria-label="Language" hidden>
-          <button class="language-option" type="button" data-language="en" aria-pressed="true">
+          <button class="language-option" type="button" data-language="en" aria-pressed="false">
             <img src="svg/uk.svg" alt="" aria-hidden="true" />
             <span data-i18n="english">English</span>
           </button>
-          <button class="language-option" type="button" data-language="id" aria-pressed="false">
+          <button class="language-option" type="button" data-language="id" aria-pressed="true">
             <img src="svg/indonesia.svg" alt="" aria-hidden="true" />
             <span data-i18n="indonesian">Bahasa Indonesia</span>
           </button>
@@ -48,7 +49,7 @@
       <header class="page-header">
         <h1 data-i18n="pageHeading">Choose your photos</h1>
         <p class="intro" data-i18n="intro">
-          Review the photo previews and mark the photos you would like edited.
+          Review the photos and mark the ones you would like edited.
         </p>
       </header>
 
@@ -64,7 +65,7 @@
         <div id="connect-panel-content">
           <p class="panel-copy" data-i18n="driveInstructions">
             Paste a Google Drive folder link. The folder must be shared as Anyone with the link -
-            Viewer so the gallery can list and show its photo previews.
+            Viewer so the gallery can list and show its photos.
           </p>
           <form id="folder-form" class="folder-form">
             <label for="folder-link" data-i18n="folderLinkLabel">Google Drive folder link</label>
@@ -89,9 +90,6 @@
           </p>
 
           <div class="section-divider"><span data-i18n="orLocal">OR SELECT FROM THIS DEVICE</span></div>
-          <p class="panel-copy" data-i18n="localInstructions">
-            Choose local photo previews to try the selector. They stay in your browser and are not uploaded.
-          </p>
           <input
             id="local-photo-input"
             class="visually-hidden"

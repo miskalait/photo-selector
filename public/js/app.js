@@ -76,12 +76,12 @@ const translations = {
     loginUsernameSetup: 'Set SHARED_LOGIN_EMAIL in js/config.js to the email of the shared Firebase user.',
     loginOnlySharedUser: 'This site only accepts its configured shared account.', loginUnexpected: 'Sign-in failed. Please try again.',
     pageTitle: 'AUREV CREATIVE', pageHeading: 'Choose your photos', privacyLink: 'Privacy notice',
-    languageLabel: 'Language', english: 'English', indonesian: 'Bahasa Indonesia', intro: 'Review the photo previews and mark the photos you would like edited.',
+    languageLabel: 'Language', english: 'English', indonesian: 'Bahasa Indonesia', intro: 'Review the photos and mark the ones you would like edited.',
     loadPhotos: 'LOAD PHOTOS', collapseSource: 'Hide options', expandSource: 'Change folder',
-    connectHeading: 'Load photos from Google Drive', driveInstructions: 'Paste a Google Drive folder link. The folder must be shared as Anyone with the link - Viewer so the gallery can list and show its photo previews.',
+    connectHeading: 'Load photos from Google Drive', driveInstructions: 'Paste a Google Drive folder link. The folder must be shared as Anyone with the link - Viewer so the gallery can list and show its photos.',
     folderLinkLabel: 'Google Drive folder link', loadFolder: 'Load folder', loading: 'Loading...',
     privacyNotice: 'Only use a folder intended to be public to anyone with its link. The app does not upload or store photos or selections.',
-    orLocal: 'OR SELECT FROM THIS DEVICE', localInstructions: 'Choose local photo previews to try the selector. They stay in your browser and are not uploaded.', chooseLocal: 'Choose local photos',
+    orLocal: 'OR SELECT FROM THIS DEVICE', chooseLocal: 'Choose local photos',
     yourGallery: 'YOUR GALLERY', refreshPhotos: 'Refresh photos', loadingPhotos: 'Loading photos…', filterPhotos: 'Filter photos',
     all: 'All', yes: 'Yes', no: 'No', drivePhotos: 'Photos in the shared Drive folder', yourPicks: 'YOUR PICKS', selectedForEditing: 'Selected for editing',
     selectionSaveNote: 'Picks save automatically in this browser for each gallery. For local photos, select the same files again to restore them.', selectionSaveError: 'Could not save picks in this browser. Check browser storage settings.', clearSelection: 'Clear picks',
@@ -113,12 +113,12 @@ const translations = {
     loginUsernameSetup: 'Atur SHARED_LOGIN_EMAIL di js/config.js ke email akun Firebase bersama.',
     loginOnlySharedUser: 'Situs ini hanya menerima akun bersama yang telah dikonfigurasi.', loginUnexpected: 'Gagal masuk. Silakan coba lagi.',
     pageTitle: 'AUREV CREATIVE', pageHeading: 'Pilih foto Anda', privacyLink: 'Pemberitahuan privasi',
-    languageLabel: 'Bahasa', english: 'Inggris', indonesian: 'Bahasa Indonesia', intro: 'Tinjau pratinjau foto, lalu tandai foto yang ingin Anda minta untuk diedit.',
+    languageLabel: 'Bahasa', english: 'Inggris', indonesian: 'Bahasa Indonesia', intro: 'Tinjau foto dan tandai foto yang ingin Anda edit.',
     loadPhotos: 'MUAT FOTO', collapseSource: 'Tutup opsi', expandSource: 'Ganti folder',
-    connectHeading: 'Muat foto dari Google Drive', driveInstructions: 'Tempel tautan folder Google Drive. Folder harus dibagikan dengan akses Siapa saja yang memiliki link - Pelihat agar galeri dapat menampilkan pratinjau foto.',
+    connectHeading: 'Muat foto dari Google Drive', driveInstructions: 'Tempel tautan folder Google Drive. Folder harus dibagikan dengan akses Siapa saja yang memiliki link - Pelihat agar galeri dapat menampilkan foto-foto tersebut.',
     folderLinkLabel: 'Tautan folder Google Drive', loadFolder: 'Muat folder', loading: 'Memuat...',
     privacyNotice: 'Gunakan folder yang memang boleh diakses oleh siapa saja yang memiliki link. Aplikasi tidak mengunggah atau menyimpan foto maupun pilihan Anda.',
-    orLocal: 'ATAU PILIH DARI PERANGKAT INI', localInstructions: 'Pilih foto dari perangkat untuk mencoba aplikasi. Foto tetap di browser dan tidak diunggah.', chooseLocal: 'Pilih foto dari perangkat',
+    orLocal: 'ATAU PILIH DARI PERANGKAT INI', chooseLocal: 'Pilih foto dari perangkat',
     yourGallery: 'GALERI ANDA', refreshPhotos: 'Muat ulang foto', loadingPhotos: 'Memuat foto…', filterPhotos: 'Filter foto',
     all: 'Semua', yes: 'Ya', no: 'Tidak', drivePhotos: 'Foto dalam folder Drive bersama', yourPicks: 'PILIHAN ANDA', selectedForEditing: 'Dipilih untuk diedit',
     selectionSaveNote: 'Pilihan tersimpan otomatis di browser ini untuk setiap galeri. Untuk foto lokal, pilih kembali file yang sama untuk memulihkannya.', selectionSaveError: 'Pilihan tidak dapat disimpan di browser ini. Periksa pengaturan penyimpanan browser.', clearSelection: 'Hapus pilihan',
@@ -142,7 +142,7 @@ const translations = {
   },
 };
 
-let currentLanguage = localStorage.getItem('photo-selector-language') === 'id' ? 'id' : 'en';
+let currentLanguage = localStorage.getItem('photo-selector-language') === 'en' ? 'en' : 'id';
 const t = (key, values = {}) => (translations[currentLanguage][key] ?? translations.en[key] ?? key)
   .replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
 
